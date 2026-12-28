@@ -59,17 +59,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {items.map((item) => (
             <Link key={item.href} href={item.href}
               className={cn("flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium",
-                isActive(item.href) ? "bg-teal-700 text-white" : "text-slate-600 hover:bg-teal-50 hover:text-teal-800")}>
+                isActive(item.href) ? "bg-blue-700 text-white" : "text-slate-600 hover:bg-blue-50 hover:text-blue-800")}>
               <item.icon className="h-5 w-5" />{item.label}
             </Link>
           ))}
         </nav>
         <div className="border-t border-slate-100 p-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 font-bold text-teal-800">{user.name.charAt(0)}</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-800">{user.name.charAt(0)}</span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
-              <p className="flex items-center gap-1 text-xs text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-teal-600" />{titleCase(user.role)}</p>
+              <p className="flex items-center gap-1 text-xs text-slate-500"><ShieldCheck className="h-3.5 w-3.5 text-blue-600" />{titleCase(user.role)}</p>
             </div>
             <button aria-label="Sign out" onClick={() => { logout(); router.push("/"); }} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><LogOut className="h-5 w-5" /></button>
           </div>
@@ -88,7 +88,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           {mobileItems.map((item) => (
             <Link key={item.href} href={item.href}
               className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium",
-                isActive(item.href) ? "text-teal-700" : "text-slate-500")}>
+                isActive(item.href) ? "text-blue-700" : "text-slate-500")}>
               <item.icon className="h-5 w-5" />
               {item.label.replace(" appointment", "").replace("Live ", "")}
             </Link>

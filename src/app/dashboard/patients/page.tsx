@@ -50,7 +50,7 @@ export default function PatientsPage() {
         <Input className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone or Health ID" />
       </div>
       {history && (
-        <Card className="mb-5 border-teal-200"><CardHeader><CardTitle>{history.patient?.fullName} — {history.patient?.healthId}</CardTitle></CardHeader>
+        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>{history.patient?.fullName} — {history.patient?.healthId}</CardTitle></CardHeader>
           <CardContent className="grid gap-5 md:grid-cols-3">
             <div><h4 className="mb-2 text-sm font-semibold">Appointments ({history.appointments?.length ?? 0})</h4>
               <ul className="space-y-2 text-sm">{(history.appointments ?? []).slice(0, 5).map((a: any) => (
@@ -65,7 +65,7 @@ export default function PatientsPage() {
           </CardContent></Card>
       )}
       {editing && (
-        <Card className="mb-5 border-teal-200"><CardHeader><CardTitle>Edit {editing.fullName} ({editing.healthId})</CardTitle></CardHeader>
+        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Edit {editing.fullName} ({editing.healthId})</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap items-end gap-3">
             <div className="w-64"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
             <Button onClick={savePhone}>Save</Button>
@@ -77,8 +77,8 @@ export default function PatientsPage() {
         : <div className="space-y-3">{patients.map((p) => (
             <Card key={p.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-50 font-bold text-teal-800">{p.fullName.charAt(0)}</span>
-                <div><p className="font-semibold text-slate-900">{p.fullName} <span className="text-xs font-medium text-teal-700">{p.healthId}</span></p>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-800">{p.fullName.charAt(0)}</span>
+                <div><p className="font-semibold text-slate-900">{p.fullName} <span className="text-xs font-medium text-blue-700">{p.healthId}</span></p>
                 <p className="text-xs text-slate-500">{p.phone ?? ""}{p.bloodGroup ? ` · ${p.bloodGroup}` : ""}{p.dateOfBirth ? ` · DOB ${formatDate(p.dateOfBirth)}` : ""}</p></div>
               </div>
               <div className="flex gap-2">

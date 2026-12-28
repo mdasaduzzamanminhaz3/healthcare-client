@@ -25,7 +25,7 @@ export default function RegisterPage() {
     } finally { setBusy(false); }
   }
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-teal-50/50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-blue-50/50 px-4 py-10">
       <Logo />
       <Card className="mt-6 w-full max-w-md"><CardContent className="py-6">
         <h1 className="text-xl font-bold text-slate-900">Create patient account</h1>
@@ -36,7 +36,7 @@ export default function RegisterPage() {
           <div><Label>Password</Label><Input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" /></div>
           <Button type="submit" className="w-full" disabled={busy}>{busy ? "Creating account…" : "Create account"}</Button>
         </form>
-        <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-medium text-teal-700 hover:underline">Sign in</Link></p>
+        <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-medium text-blue-700 hover:underline">Sign in</Link></p>
       </CardContent></Card>
     </div>
   );

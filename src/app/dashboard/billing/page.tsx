@@ -85,9 +85,9 @@ export default function BillingPage() {
             <Input value={form.patientQuery} onChange={(e) => setForm({ ...form, patientQuery: e.target.value, patientId: "" })} placeholder="Search name / phone / Health ID" />
             {patients.length > 0 && !form.patientId && (
               <ul className="absolute z-10 mt-1 w-full divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white shadow-lg">
-                {patients.map((p) => <li key={p.id}><button className="flex w-full justify-between px-3 py-2.5 text-left text-sm hover:bg-teal-50"
+                {patients.map((p) => <li key={p.id}><button className="flex w-full justify-between px-3 py-2.5 text-left text-sm hover:bg-blue-50"
                   onClick={() => setForm({ ...form, patientId: p.id, patientQuery: `${p.fullName} (${p.healthId})` })}>
-                  <span className="font-medium">{p.fullName}</span><span className="text-teal-700">{p.healthId}</span></button></li>)}
+                  <span className="font-medium">{p.fullName}</span><span className="text-blue-700">{p.healthId}</span></button></li>)}
               </ul>)}
           </div>
           <div><Label>Branch</Label><Select value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
@@ -98,11 +98,11 @@ export default function BillingPage() {
       )}
 
       {detail && (
-        <Card className="mb-5 border-teal-200"><CardHeader><CardTitle>Invoice — {detail.patientName ?? ""} {detail.healthId ? `(${detail.healthId})` : ""}</CardTitle></CardHeader>
+        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Invoice — {detail.patientName ?? ""} {detail.healthId ? `(${detail.healthId})` : ""}</CardTitle></CardHeader>
           <CardContent>
             <div className="grid gap-3 text-sm sm:grid-cols-4">
               <p>Total<br /><span className="text-lg font-bold">{formatMoney(detail.totalAmount)}</span></p>
-              <p>Paid<br /><span className="text-lg font-bold text-teal-700">{formatMoney(detail.paidAmount)}</span></p>
+              <p>Paid<br /><span className="text-lg font-bold text-blue-700">{formatMoney(detail.paidAmount)}</span></p>
               <p>Discount<br /><span className="text-lg font-bold">{formatMoney(detail.discountAmount)}</span></p>
               <p>Due<br /><span className="text-lg font-bold text-red-600">{formatMoney(detail.dueAmount)}</span></p>
             </div>
@@ -135,7 +135,7 @@ export default function BillingPage() {
         : <div className="space-y-3">{invoices.map((inv) => (
             <Card key={inv.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-900">{inv.patientName ?? "Invoice"} {inv.healthId && <span className="text-xs font-medium text-teal-700">{inv.healthId}</span>}</p>
+                <p className="font-semibold text-slate-900">{inv.patientName ?? "Invoice"} {inv.healthId && <span className="text-xs font-medium text-blue-700">{inv.healthId}</span>}</p>
                 <p className="mt-0.5 text-xs text-slate-500">{inv.branchName} · {formatDate(inv.createdAt)}</p>
               </div>
               <div className="flex items-center gap-4 text-sm">

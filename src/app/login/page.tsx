@@ -39,7 +39,7 @@ function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-teal-50/50 px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-blue-50/50 px-4 py-10">
       <Logo />
       <Card className="mt-6 w-full max-w-md"><CardContent className="py-6">
         <h1 className="text-xl font-bold text-slate-900">Sign in</h1>
@@ -57,7 +57,7 @@ function LoginForm() {
             ))}
           </div>
         </div>
-        <p className="mt-5 text-center text-sm text-slate-500">New patient? <Link href="/register" className="font-medium text-teal-700 hover:underline">Create an account</Link></p>
+        <p className="mt-5 text-center text-sm text-slate-500">New patient? <Link href="/register" className="font-medium text-blue-700 hover:underline">Create an account</Link></p>
       </CardContent></Card>
     </div>
   );

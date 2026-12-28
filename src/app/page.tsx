@@ -30,9 +30,9 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white">
       <SiteHeader />
-      <section className="border-b border-slate-100 bg-teal-50/60">
+      <section className="border-b border-slate-100 bg-blue-50/60">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-          <Badge className="border-teal-200 bg-white text-teal-800">Multi-branch care, one Health ID</Badge>
+          <Badge className="border-blue-200 bg-white text-blue-800">Multi-branch care, one Health ID</Badge>
           <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
             Book a doctor, follow your queue, get your report — without the waiting-room chaos.
           </h1>
@@ -51,7 +51,7 @@ export default function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f) => (
             <Card key={f.title}><CardContent>
-              <div className="mb-3 inline-flex rounded-lg bg-teal-50 p-2.5 text-teal-700"><f.icon className="h-5 w-5" /></div>
+              <div className="mb-3 inline-flex rounded-lg bg-blue-50 p-2.5 text-blue-700"><f.icon className="h-5 w-5" /></div>
               <h3 className="font-semibold text-slate-900">{f.title}</h3>
               <p className="mt-1 text-sm leading-relaxed text-slate-500">{f.text}</p>
             </CardContent></Card>
@@ -68,9 +68,9 @@ export default function HomePage() {
             {doctors?.map((d) => (
               <Card key={d.id}><CardContent>
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-teal-700 text-base font-bold text-white">{(d.fullName ?? "D").replace("Dr. ", "").charAt(0)}</span>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-700 text-base font-bold text-white">{(d.fullName ?? "D").replace("Dr. ", "").charAt(0)}</span>
                   <div><p className="font-semibold text-slate-900">{d.fullName}</p>
-                  <p className="text-sm text-teal-700">{d.specialization}</p></div>
+                  <p className="text-sm text-blue-700">{d.specialization}</p></div>
                 </div>
                 <div className="mt-4 flex items-center justify-between text-sm text-slate-500">
                   <span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{d.branchName}</span>
@@ -97,13 +97,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="how" className="border-t border-slate-100 bg-teal-50/60">
+      <section id="how" className="border-t border-slate-100 bg-blue-50/60">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           <h2 className="text-2xl font-bold text-slate-900">How it works</h2>
           <ol className="mt-6 grid gap-4 sm:grid-cols-3">
             {["Create your account and get one Health ID for every branch.", "Pick a doctor, choose an available slot, and receive your serial number.", "Watch the live queue, visit at your turn, and get lab reports after pathologist approval."].map((step, i) => (
-              <li key={step} className="rounded-xl border border-teal-100 bg-white p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-sm font-bold text-white">{i + 1}</span>
+              <li key={step} className="rounded-xl border border-blue-100 bg-white p-5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">{i + 1}</span>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">{step}</p>
               </li>
             ))}
@@ -114,7 +114,7 @@ export default function HomePage() {
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-slate-500 sm:px-6">
           <p>Niramoy Healthcare & Diagnostic Center — all demo data is fictional.</p>
-          <Link href="/login" className="font-medium text-teal-700 hover:underline">Staff & patient sign in</Link>
+          <Link href="/login" className="font-medium text-blue-700 hover:underline">Staff & patient sign in</Link>
         </div>
       </footer>
     </div>

@@ -26,9 +26,9 @@ export default function NotificationsPage() {
       <PageHeader title="Notifications" description={unread ? `${unread} unread` : "You are all caught up."} />
       {rows === null ? <ListSkeleton /> : rows.length === 0 ? <EmptyState message="No notifications yet." />
         : <div className="space-y-3">{rows.map((n) => (
-            <Card key={n.id} className={cn(!n.isRead && "border-teal-300 bg-teal-50/40")}><CardContent className="flex items-start justify-between gap-3">
+            <Card key={n.id} className={cn(!n.isRead && "border-blue-300 bg-blue-50/40")}><CardContent className="flex items-start justify-between gap-3">
               <div className="flex gap-3">
-                <span className="mt-0.5 rounded-lg bg-white p-2 text-teal-700 shadow-sm"><Bell className="h-4 w-4" /></span>
+                <span className="mt-0.5 rounded-lg bg-white p-2 text-blue-700 shadow-sm"><Bell className="h-4 w-4" /></span>
                 <div><p className="text-sm font-semibold text-slate-900">{n.title}</p>
                 <p className="mt-0.5 text-sm text-slate-600">{n.message}</p>
                 <p className="mt-1 text-xs text-slate-400">{formatDate(n.createdAt)}</p></div>

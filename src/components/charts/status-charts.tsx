@@ -2,7 +2,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { titleCase } from "@/lib/utils";
 
-const COLORS = ["#0f766e", "#0284c7", "#d97706", "#7c3aed", "#dc2626", "#64748b", "#059669", "#ea580c"];
+const COLORS = ["#1d4ed8", "#f97316", "#7c3aed", "#0284c7", "#dc2626", "#64748b", "#059669", "#d97706"];
 
 export function StatusBarChart({ data }: { data: Record<string, number> }) {
   const rows = Object.entries(data ?? {}).map(([name, value]) => ({ name: titleCase(name), value }));

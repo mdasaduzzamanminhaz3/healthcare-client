@@ -69,7 +69,7 @@ export default function QueuePage() {
     <div>
       <PageHeader title="Live queue" description="Updates in real time — no refreshing needed."
         action={<span className={cn("flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold",
-          live ? "border-teal-200 bg-teal-50 text-teal-800" : "border-slate-200 bg-white text-slate-500")}>
+          live ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-500")}>
           <Radio className={cn("h-4 w-4", live && "animate-pulse")} />{live ? "LIVE" : "Polling"}</span>} />
       <Card className="mb-5"><CardContent className="grid gap-3 sm:grid-cols-2">
         <div><Label>Doctor</Label>
@@ -94,7 +94,7 @@ export default function QueuePage() {
           ? <EmptyState message="Nobody has checked in for this doctor and date yet." />
           : <ul className="divide-y divide-slate-100">{entries.map((e) => (
               <li key={e.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-3",
-                e.status === "CALLED" && "rounded-lg bg-teal-50 px-3")}>
+                e.status === "CALLED" && "rounded-lg bg-blue-50 px-3")}>
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-800">{e.serialNumber}</span>
                   <div><p className="text-sm font-medium text-slate-900">{e.patientName ?? "Patient"}</p>

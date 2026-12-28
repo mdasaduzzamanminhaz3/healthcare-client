@@ -34,7 +34,7 @@ export default function AdminPage() {
           <Card className="mt-5"><CardHeader><CardTitle>Billing summary</CardTitle></CardHeader><CardContent>
             <div className="grid gap-3 text-sm sm:grid-cols-4">
               <p>Billed<br /><span className="text-lg font-bold">{formatMoney(billing.billed ?? billing.totalBilled)}</span></p>
-              <p>Collected<br /><span className="text-lg font-bold text-teal-700">{formatMoney(billing.collected ?? billing.totalCollected)}</span></p>
+              <p>Collected<br /><span className="text-lg font-bold text-blue-700">{formatMoney(billing.collected ?? billing.totalCollected)}</span></p>
               <p>Discount<br /><span className="text-lg font-bold">{formatMoney(billing.discount ?? billing.totalDiscount)}</span></p>
               <p>Due<br /><span className="text-lg font-bold text-red-600">{formatMoney(billing.due ?? billing.totalDue)}</span></p>
             </div>

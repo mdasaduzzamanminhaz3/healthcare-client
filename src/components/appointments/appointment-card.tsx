@@ -16,13 +16,13 @@ export function AppointmentCard({ appointment, onCancel, onCheckIn, busy }: {
   return (
     <Card><CardContent className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-teal-50 text-teal-800">
+        <div className="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-blue-50 text-blue-800">
           <span className="text-[10px] font-semibold uppercase">Serial</span>
           <span className="text-xl font-bold leading-none">{a.serialNumber}</span>
         </div>
         <div>
           <p className="font-semibold text-slate-900">{a.doctorName ?? a.patientName ?? "Appointment"}</p>
-          {a.healthId && <p className="text-xs font-medium text-teal-700">{a.healthId}</p>}
+          {a.healthId && <p className="text-xs font-medium text-blue-700">{a.healthId}</p>}
           <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-slate-500">
             <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{formatDate(a.appointmentDate)}</span>
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{a.slotTime}</span>

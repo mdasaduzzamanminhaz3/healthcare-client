@@ -15,9 +15,9 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-          <Link href="/#doctors" className="hover:text-teal-700">Doctors</Link>
-          <Link href="/#branches" className="hover:text-teal-700">Branches</Link>
-          <Link href="/#how" className="hover:text-teal-700">How it works</Link>
+          <Link href="/#doctors" className="hover:text-blue-700">Doctors</Link>
+          <Link href="/#branches" className="hover:text-blue-700">Branches</Link>
+          <Link href="/#how" className="hover:text-blue-700">How it works</Link>
         </nav>
         <div className="flex items-center gap-2">
           {user ? (

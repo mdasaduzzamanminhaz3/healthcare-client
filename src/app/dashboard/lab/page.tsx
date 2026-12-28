@@ -101,9 +101,9 @@ export default function LabPage() {
             <Input value={form.patientQuery} onChange={(e) => setForm({ ...form, patientQuery: e.target.value, patientId: "" })} placeholder="Search name / phone / Health ID" />
             {patients.length > 0 && !form.patientId && (
               <ul className="absolute z-10 mt-1 w-full divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white shadow-lg">
-                {patients.map((p) => <li key={p.id}><button className="flex w-full justify-between px-3 py-2.5 text-left text-sm hover:bg-teal-50"
+                {patients.map((p) => <li key={p.id}><button className="flex w-full justify-between px-3 py-2.5 text-left text-sm hover:bg-blue-50"
                   onClick={() => setForm({ ...form, patientId: p.id, patientQuery: `${p.fullName} (${p.healthId})` })}>
-                  <span className="font-medium">{p.fullName}</span><span className="text-teal-700">{p.healthId}</span></button></li>)}
+                  <span className="font-medium">{p.fullName}</span><span className="text-blue-700">{p.healthId}</span></button></li>)}
               </ul>)}
           </div>
           <div><Label>Branch</Label><Select value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
@@ -115,7 +115,7 @@ export default function LabPage() {
       )}
 
       {reportFor && (
-        <Card className="mb-5 border-teal-200"><CardHeader><CardTitle>Submit report — {reportFor.testName} ({reportFor.trackingId})</CardTitle></CardHeader>
+        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Submit report — {reportFor.testName} ({reportFor.trackingId})</CardTitle></CardHeader>
           <CardContent className="space-y-4">
             <div><Label>Result (text or JSON)</Label><Textarea rows={4} value={reportForm.result} onChange={(e) => setReportForm({ ...reportForm, result: e.target.value })} placeholder='e.g. {"hemoglobin": "13.5 g/dL"} or plain text' /></div>
             <div><Label>Summary notes</Label><Textarea rows={2} value={reportForm.notes} onChange={(e) => setReportForm({ ...reportForm, notes: e.target.value })} /></div>
@@ -127,7 +127,7 @@ export default function LabPage() {
       )}
 
       {viewReport && (
-        <Card className="mb-5 border-teal-200"><CardHeader><CardTitle>Report — {viewReport.order?.testName ?? viewReport.testName ?? ""}</CardTitle></CardHeader>
+        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Report — {viewReport.order?.testName ?? viewReport.testName ?? ""}</CardTitle></CardHeader>
           <CardContent>
             <pre className="overflow-x-auto rounded-lg bg-slate-50 p-4 text-sm text-slate-800">{JSON.stringify(viewReport.latestReport ?? viewReport.report ?? viewReport, null, 2)}</pre>
             <Button className="mt-3" variant="outline" onClick={() => setViewReport(null)}>Close</Button>
@@ -138,7 +138,7 @@ export default function LabPage() {
         : <div className="space-y-3">{orders.map((o) => (
             <Card key={o.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-900">{o.testName} <span className="ml-1 text-xs font-medium text-teal-700">{o.trackingId}</span></p>
+                <p className="font-semibold text-slate-900">{o.testName} <span className="ml-1 text-xs font-medium text-blue-700">{o.trackingId}</span></p>
                 <p className="mt-0.5 text-xs text-slate-500">{o.patientName ?? ""}{o.healthId ? ` · ${o.healthId}` : ""} · {o.branchName} · {formatDate(o.createdAt)} · {formatMoney(o.price)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

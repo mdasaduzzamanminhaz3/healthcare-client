@@ -16,7 +16,7 @@ export function StatCard({ label, value, hint, icon }: { label: string; value: R
       <div><p className="text-sm text-slate-500">{label}</p>
       <p className="mt-1 text-2xl font-bold text-slate-900">{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}</div>
-      {icon && <div className="rounded-lg bg-teal-50 p-2.5 text-teal-700">{icon}</div>}
+      {icon && <div className="rounded-lg bg-blue-50 p-2.5 text-blue-700">{icon}</div>}
     </CardContent></Card>
   );
 }

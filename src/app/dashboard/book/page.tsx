@@ -91,9 +91,9 @@ function BookForm() {
               {patients.length > 0 && !patientId && (
                 <ul className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
                   {patients.map((p) => (
-                    <li key={p.id}><button className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-teal-50"
+                    <li key={p.id}><button className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-blue-50"
                       onClick={() => { setPatientId(p.id); setPatientQuery(`${p.fullName} (${p.healthId})`); }}>
-                      <span className="font-medium text-slate-800">{p.fullName}</span><span className="text-teal-700">{p.healthId}</span>
+                      <span className="font-medium text-slate-800">{p.fullName}</span><span className="text-blue-700">{p.healthId}</span>
                     </button></li>
                   ))}
                 </ul>
@@ -116,7 +116,7 @@ function BookForm() {
                 return (
                   <button key={d} onClick={() => setDate(d)}
                     className={cn("flex w-16 shrink-0 flex-col items-center rounded-xl border px-2 py-2.5 text-sm",
-                      date === d ? "border-teal-700 bg-teal-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-teal-300")}>
+                      date === d ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300")}>
                     <span className="text-[11px] font-medium uppercase">{dt.toLocaleDateString("en-GB", { weekday: "short" })}</span>
                     <span className="text-base font-bold">{dt.getDate()}</span>
                     <span className="text-[11px]">{dt.toLocaleDateString("en-GB", { month: "short" })}</span>
@@ -134,8 +134,8 @@ function BookForm() {
                 {slots.map((s) => (
                   <button key={s.slotTime} disabled={!s.available} onClick={() => setSlotTime(s.slotTime)}
                     className={cn("h-10 rounded-lg border text-sm font-medium",
-                      slotTime === s.slotTime ? "border-teal-700 bg-teal-700 text-white"
-                        : s.available ? "border-slate-200 bg-white text-slate-700 hover:border-teal-400"
+                      slotTime === s.slotTime ? "border-blue-700 bg-blue-700 text-white"
+                        : s.available ? "border-slate-200 bg-white text-slate-700 hover:border-blue-400"
                         : "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through")}>
                     {s.slotTime}
                   </button>
