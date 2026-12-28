@@ -1,21 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { HeartPulse, LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/logo";
 
-export function Logo() {
-  return (
-    <Link href="/" className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white"><HeartPulse className="h-5 w-5" /></span>
-      <span className="leading-tight">
-        <span className="block text-[15px] font-bold text-slate-900">Healthcare</span>
-        <span className="block text-[11px] font-medium tracking-wide text-teal-700">& DIAGNOSTIC CENTER</span>
-      </span>
-    </Link>
-  );
-}
 
 export function SiteHeader() {
   const { user, logout } = useAuth();

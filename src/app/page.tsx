@@ -113,7 +113,7 @@ export default function HomePage() {
 
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-slate-500 sm:px-6">
-          <p>Healthcare & Diagnostic Center — all demo data is fictional.</p>
+          <p>Niramoy Healthcare & Diagnostic Center — all demo data is fictional.</p>
           <Link href="/login" className="font-medium text-teal-700 hover:underline">Staff & patient sign in</Link>
         </div>
       </footer>

@@ -4,7 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Healthcare & Diagnostic Center",
+  title: "Niramoy — Healthcare & Diagnostic Center",
   description: "Book appointments, follow your queue live, get lab reports and manage billing across all branches with one Health ID.",
 };
 
