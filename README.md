@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Niramoy — Healthcare & Diagnostic Center (Frontend)
 
-## Getting Started
+Next.js (TypeScript) frontend for the Niramoy multi-branch healthcare and
+diagnostic center platform. It connects to the Express backend
+([healthcare-server](https://github.com/mdasaduzzamanminhaz3/healthcare-server))
+for appointments, live queue, lab reports, billing and admin analytics.
 
-First, run the development server:
+## Tech stack
+
+- Next.js App Router + TypeScript
+- Tailwind CSS with shadcn-style UI primitives (`src/components/ui`)
+- Socket.io client (live queue) with polling fallback
+- Recharts (dashboard charts), Sonner (toasts), Lucide icons
+
+## Getting started
 
 ```bash
+git clone https://github.com/mdasaduzzamanminhaz3/healthcare-client.git
+cd healthcare-client
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_API_URL=https://healthcare-server-a825.onrender.com
+```
 
-## Learn More
+> The backend only allows CORS from its `FRONTEND_URL` environment variable.
+> For local development it must be `http://localhost:3000`. After deploying
+> this frontend (e.g. on Vercel), set `FRONTEND_URL` on the Render backend
+> service to the deployed frontend origin and redeploy the backend.
 
-To learn more about Next.js, take a look at the following resources:
+## Demo accounts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Password for all: `Demo@1234` (also available as one-click buttons on the
+login page).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Role | Email |
+|---|---|
+| Admin | admin@demo.health |
+| Receptionist | reception@demo.health |
+| Doctor | doctor@demo.health |
+| Lab Tech | labtech@demo.health |
+| Pathologist | pathologist@demo.health |
+| Patient | patient@demo.health |
 
-## Deploy on Vercel
+## Role-based dashboards
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Patient** — book appointments with real slot availability, follow the live
+  queue, view approved lab reports, invoices and notifications.
+- **Doctor** — today's appointments, live queue with call-next, approve lab
+  reports, patient history.
+- **Receptionist** — book for patients, check patients in, create lab orders
+  and invoices, record payments/discounts/refunds, billing summary.
+- **Lab Tech** — move lab orders through sample collection and processing,
+  submit reports for approval.
+- **Pathologist** — approve reports (patients cannot see unapproved reports),
+  correct approved reports as new versions.
+- **Admin** — analytics charts, billing summary, audit log, everything above.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Navigation and pages are filtered by role; the backend enforces the same
+rules server-side.
+
+## Project structure
+
+```
+src/
+  app/            routes: landing, login, register, dashboard/*
+  components/
+    brand/        Niramoy logo
+    ui/           shadcn-style primitives (button, card, input, badge...)
+    layout/       site header, dashboard shell (sidebar + mobile bottom nav)
+    shared/       page header, stat card, empty state
+    charts/       Recharts status charts
+    appointments/ appointment card
+  lib/            api client (token + refresh), auth context, types, utils
+```
+
+Mobile uses an app-like bottom tab bar; desktop uses a sidebar.
+
+## Deployment
+
+Deploy on Vercel with `NEXT_PUBLIC_API_URL` set to the backend URL, then set
+the backend's `FRONTEND_URL` (Render) to this frontend's origin.
+
+All demo data is fictional.
