@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/admin/AdminPage";
+export { default } from "../_shared/OverviewPage";

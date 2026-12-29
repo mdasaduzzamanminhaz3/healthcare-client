@@ -25,7 +25,7 @@ export function MobileTabBar({
   }, [sheet]);
 
   const isActive = (href: string) =>
-    href === "/" || href === "/dashboard" ? pathname === href : pathname.startsWith(href.split("#")[0]) && !href.includes("#");
+    href === "/" || /^\/dashboard\/[^/]+$/.test(href) ? pathname === href : pathname.startsWith(href.split("#")[0]) && !href.includes("#");
 
   const slots: (TabItem | "more")[] = more.length ? [...tabs, "more"] : tabs;
 

@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { Role } from "./types";
 export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 export function formatDate(d?: string | null) {
   if (!d) return "—";
@@ -43,4 +44,17 @@ export function formatDateTime(d?: string | null) {
 export function humanizeKey(k: string) {
   return k.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replaceAll("_", " ")
     .toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** URL slug per role: /dashboard/<slug>/... */
+export const ROLE_SLUGS: Record<Role, string> = {
+  PATIENT: "patient", DOCTOR: "doctor", RECEPTIONIST: "receptionist",
+  LAB_TECH: "lab-tech", PATHOLOGIST: "pathologist", ADMIN: "admin",
+};
+export function roleSlug(role: Role) { return ROLE_SLUGS[role]; }
+/** Role dashboard home, e.g. /dashboard/patient */
+export function dashboardHome(role: Role) { return `/dashboard/${ROLE_SLUGS[role]}`; }
+/** Role dashboard sub-page, e.g. dashboardPath(role, "lab") -> /dashboard/patient/lab */
+export function dashboardPath(role: Role, sub = "") {
+  return dashboardHome(role) + (sub ? `/${sub}` : "");
 }

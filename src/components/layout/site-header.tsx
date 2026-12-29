@@ -7,7 +7,7 @@ import {
   LogIn, LogOut, Receipt, Stethoscope, UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { cn, initialOf, titleCase } from "@/lib/utils";
+import { cn, dashboardHome, dashboardPath, initialOf, titleCase } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { MobileTabBar, type TabItem } from "./mobile-tab-bar";
@@ -36,13 +36,13 @@ export function SiteHeader() {
   const tabs: TabItem[] = user
     ? [
         { href: "/", label: "Home", icon: Home },
-        { href: "/dashboard/appointments", label: "Visits", icon: Stethoscope },
+        { href: dashboardPath(user.role, ["LAB_TECH", "PATHOLOGIST"].includes(user.role) ? "patients" : "appointments"), label: ["LAB_TECH", "PATHOLOGIST"].includes(user.role) ? "Patients" : "Visits", icon: Stethoscope },
         user.role === "ADMIN"
-          ? { href: "/dashboard/admin", label: "Analytics", icon: CalendarPlus, center: true }
+          ? { href: dashboardPath(user.role, "analytics"), label: "Analytics", icon: CalendarPlus, center: true }
           : ["DOCTOR", "LAB_TECH", "PATHOLOGIST"].includes(user.role)
-            ? { href: "/dashboard/lab", label: "Lab", icon: CalendarPlus, center: true }
-            : { href: "/dashboard/book", label: "Book", icon: CalendarPlus, center: true },
-        { href: "/dashboard/lab", label: "Reports", icon: FlaskConical },
+            ? { href: dashboardPath(user.role, "lab"), label: "Lab", icon: CalendarPlus, center: true }
+            : { href: dashboardPath(user.role, "book"), label: "Book", icon: CalendarPlus, center: true },
+        { href: dashboardPath(user.role, "lab"), label: "Reports", icon: FlaskConical },
       ]
     : [
         { href: "/", label: "Home", icon: Home },
@@ -52,9 +52,9 @@ export function SiteHeader() {
       ];
   const more: TabItem[] = user
     ? [
-        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-        { href: "/dashboard/billing", label: "Billing", icon: Receipt },
-        { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
+        { href: dashboardHome(user.role), label: "Dashboard", icon: LayoutDashboard },
+        { href: dashboardPath(user.role, ["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role) ? "billing" : "lab"), label: ["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role) ? "Billing" : "Lab reports", icon: Receipt },
+        { href: dashboardPath(user.role, "notifications"), label: "Notifications", icon: Bell },
         { href: "/#doctors", label: "Our doctors", icon: Stethoscope },
         { href: "/#branches", label: "Branches", icon: Building2 },
       ]
@@ -91,10 +91,10 @@ export function SiteHeader() {
                       <p className="truncate text-xs font-normal text-slate-500">{user.email}</p>
                       <span className="mt-2 inline-flex rounded-full bg-blue-700 px-2 py-0.5 text-[11px] font-bold text-white">{titleCase(user.role)}</span>
                     </div>
-                    <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-800">
+                    <Link href={dashboardHome(user.role)} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-800">
                       <LayoutDashboard className="h-4.5 w-4.5 text-blue-700" /> Dashboard
                     </Link>
-                    <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-800">
+                    <Link href={dashboardPath(user.role, "notifications")} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-800">
                       <Bell className="h-4.5 w-4.5 text-blue-700" /> Notifications
                     </Link>
                     <button onClick={signOut} className="flex w-full items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50">

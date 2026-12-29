@@ -61,58 +61,63 @@ login page).
   submit reports for approval.
 - **Pathologist** — approve reports (patients cannot see unapproved reports),
   correct approved reports as new versions.
-- **Admin** — analytics charts, billing summary, audit log, everything above.
+- **Admin** — analytics charts, billing summary, audit log, read-only oversight
+  of appointments/lab/billing/patients (no booking or operational actions).
 
 Navigation and pages are filtered by role; the backend enforces the same
 rules server-side.
 
 ## Project structure
 
-Same convention as the EcoTrack project: page implementations live in
-clearly named files grouped by area, shared pieces in `components/`,
-state in `context/`, network code in `services/`. Next.js needs `src/app`
-for routing, so route files there are one-line wrappers that re-export
-the real page from `src/views/` (`src/pages` would trigger the old
-Pages Router, hence `views`).
+Everything lives under `src/app/` (Next.js App Router): the folder tree
+is the URL tree. The dashboard has one folder per role, and each role
+folder contains exactly the pages that role can open — so a patient's
+booking page is `src/app/dashboard/patient/book/page.tsx` and its URL
+is `/dashboard/patient/book`. `/dashboard` itself redirects to the
+signed-in user's role home. Pages shared by several roles are written
+once in `dashboard/_shared/` (underscore = private, not a route) and
+each role's `page.tsx` re-exports it, so there is no duplicated code.
 
 ```
 src/
-  app/                  routes only — thin wrappers + layouts
-    page.tsx            -> views/landing/LandingPage
-    login/ register/    -> views/auth/*
-    dashboard/          -> views/dashboard/ (role folders, see below)
-  views/                page implementations, grouped by area
-    landing/            LandingPage + HeroVisual
-    auth/               LoginPage, RegisterPage, AuthShell
-    dashboard/          one folder per role, each listing that
-                        role's pages (see views/dashboard/README.md)
-      patient/          Overview, Book, Appointments, Queue, Lab,
-                        Billing, Notifications
-      doctor/           Overview, Appointments, Queue, Lab,
-                        Patients, Notifications
-      receptionist/     Overview, Book, Appointments, Queue, Lab,
-                        Billing, Patients, Notifications
-      lab-tech/         Overview, Lab, Patients, Notifications
-      pathologist/      Overview, Lab, Patients, Notifications
-      admin/            oversight pages (no booking/operations) + AdminPage
-      shared/           actual page implementations + DashboardShell
-                        (sidebar + mobile bottom nav + role guard);
-                        role folders re-export from here, so shared
-                        pages are written once, not duplicated
-  components/           reusable pieces, grouped by purpose
-    ui/                 primitives: button, card, input, badge,
-                        skeleton, reveal
-    brand/              Niramoy logo
-    layout/             site header, mobile tab bar
-    dashboard/          stat card, page header, empty state,
-                        appointment card
-    charts/             Recharts status charts
-  context/              AuthContext (session state + useAuth)
-  services/             api-client (fetch wrapper, token + refresh)
-  lib/                  types + utils (formatting helpers)
+  app/                    routes = folders (real page code lives here)
+    page.tsx              landing page
+    login/ register/      auth pages
+    dashboard/
+      page.tsx            redirects to /dashboard/<role>
+      layout.tsx          DashboardShell (sidebar + mobile bottom nav)
+      _shared/            shared page implementations + DashboardShell
+                          (Overview, Book, Appointments, Queue, Lab,
+                          Billing, Patients, Notifications)
+      patient/            Overview, book, appointments, queue, lab,
+                          billing, notifications
+      doctor/             Overview, appointments, queue, lab,
+                          patients, notifications
+      receptionist/       Overview, book, appointments, queue, lab,
+                          billing, patients, notifications
+      lab-tech/           Overview, lab, patients, notifications
+      pathologist/        Overview, lab, patients, notifications
+      admin/              Overview, appointments, queue, lab, billing,
+                          patients, notifications, analytics
+  components/             reusable pieces, grouped by purpose
+    ui/                   primitives: button, card, input, badge,
+                          skeleton, reveal
+    brand/                Niramoy logo
+    layout/               site header, mobile tab bar
+    landing/              hero visual
+    auth/                 auth page shell
+    dashboard/            stat card, page header, empty state,
+                          appointment card
+    charts/               Recharts status charts
+  context/                AuthContext (session state + useAuth)
+  services/               api-client (fetch wrapper, token + refresh)
+  lib/                    types + utils (formatting, role URL helpers)
 ```
 
 Mobile uses an app-like bottom tab bar; desktop uses a sidebar.
+Opening another role's URL (e.g. a patient visiting
+`/dashboard/admin/...`) redirects to your own role home, and the
+backend enforces the same permissions server-side.
 
 ## Deployment
 
