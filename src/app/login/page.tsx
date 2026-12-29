@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/button";
-import { dashboardHome } from "@/lib/utils";
+import { dashboardHome, ROLE_SLUGS } from "@/lib/utils";
 import { Input, Label } from "@/components/ui/input";
 
 const demoAccounts = [
@@ -33,7 +33,10 @@ function LoginForm() {
       const user = await login(demoEmail ?? email, demoEmail ? "Demo@1234" : password);
       toast.success(`Welcome back, ${user.name || user.email || "there"}`);
       const next = params.get("next");
-      router.push(next && next !== "/dashboard" ? next : dashboardHome(user.role));
+      // Only honour ?next= when it belongs to this user's role dashboard,
+      // otherwise a previous role's page can leak into this session.
+      const ownNext = next && next.startsWith(`/dashboard/${ROLE_SLUGS[user.role as keyof typeof ROLE_SLUGS]}`);
+      router.push(ownNext ? next : dashboardHome(user.role));
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed. The server may be waking up — try again in a few seconds.");
     } finally { setBusy(false); }
