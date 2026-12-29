@@ -3,7 +3,7 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { api, ApiError } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { Doctor, Patient, Slot } from "@/lib/types";
 import { formatDate, formatMoney, cn, formatTime, localDateString } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/dashboard/page-bits";

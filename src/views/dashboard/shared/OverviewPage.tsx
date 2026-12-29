@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bell, CalendarCheck, CalendarPlus, FlaskConical, Receipt, Users } from "lucide-react";
 import { api } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { Appointment, Invoice, LabOrder } from "@/lib/types";
 import { formatDate, localDateString, titleCase, formatTime } from "@/lib/utils";
 import { PageHeader, StatCard, EmptyState } from "@/components/dashboard/page-bits";

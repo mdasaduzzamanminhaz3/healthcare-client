@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/PatientsPage";
+export { default } from "@/views/dashboard/shared/PatientsPage";

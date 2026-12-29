@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Building2, CalendarCheck, FlaskConical, Users } from "lucide-react";
 import { api } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/dashboard/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

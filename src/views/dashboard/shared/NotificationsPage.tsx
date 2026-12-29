@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Bell, Check } from "lucide-react";
 import { api } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { NotificationItem } from "@/lib/types";
 import { formatDate, cn } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/dashboard/page-bits";

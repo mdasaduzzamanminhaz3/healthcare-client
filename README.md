@@ -80,14 +80,25 @@ src/
   app/                  routes only — thin wrappers + layouts
     page.tsx            -> views/landing/LandingPage
     login/ register/    -> views/auth/*
-    dashboard/          -> views/dashboard/*Page (one file per page)
+    dashboard/          -> views/dashboard/ (role folders, see below)
   views/                page implementations, grouped by area
     landing/            LandingPage + HeroVisual
     auth/               LoginPage, RegisterPage, AuthShell
-    dashboard/          OverviewPage, BookPage, AppointmentsPage,
-                        QueuePage, LabPage, BillingPage, PatientsPage,
-                        NotificationsPage, AdminPage, DashboardShell
-                        (sidebar + mobile bottom nav + role guard)
+    dashboard/          one folder per role, each listing that
+                        role's pages (see views/dashboard/README.md)
+      patient/          Overview, Book, Appointments, Queue, Lab,
+                        Billing, Notifications
+      doctor/           Overview, Appointments, Queue, Lab,
+                        Patients, Notifications
+      receptionist/     Overview, Book, Appointments, Queue, Lab,
+                        Billing, Patients, Notifications
+      lab-tech/         Overview, Lab, Patients, Notifications
+      pathologist/      Overview, Lab, Patients, Notifications
+      admin/            all pages + AdminPage (analytics)
+      shared/           actual page implementations + DashboardShell
+                        (sidebar + mobile bottom nav + role guard);
+                        role folders re-export from here, so shared
+                        pages are written once, not duplicated
   components/           reusable pieces, grouped by purpose
     ui/                 primitives: button, card, input, badge,
                         skeleton, reveal

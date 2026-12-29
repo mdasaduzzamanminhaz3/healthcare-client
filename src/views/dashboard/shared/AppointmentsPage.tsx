@@ -4,7 +4,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { CalendarPlus } from "lucide-react";
 import { api } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { Appointment } from "@/lib/types";
 import { PageHeader, EmptyState } from "@/components/dashboard/page-bits";
 import { AppointmentCard } from "@/components/dashboard/appointment-card";

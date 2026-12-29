@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/NotificationsPage";
+export { default } from "@/views/dashboard/shared/NotificationsPage";

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { api, ApiError } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import { ListSkeleton } from "@/components/ui/skeleton";
 import type { Patient } from "@/lib/types";
 import { formatDate, formatTime, initialOf } from "@/lib/utils";

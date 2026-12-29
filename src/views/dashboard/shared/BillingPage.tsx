@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Receipt } from "lucide-react";
 import { api } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { Branch, Invoice, Patient } from "@/lib/types";
 import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 import { PageHeader, EmptyState, StatCard } from "@/components/dashboard/page-bits";

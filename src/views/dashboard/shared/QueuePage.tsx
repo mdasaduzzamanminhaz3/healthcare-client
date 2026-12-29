@@ -4,7 +4,7 @@ import { io, type Socket } from "socket.io-client";
 import { toast } from "sonner";
 import { Megaphone, Radio, Users } from "lucide-react";
 import { api, API_URL, getAccessToken } from "@/services/api-client";
-import { useRequireRole } from "@/views/dashboard/DashboardShell";
+import { useRequireRole } from "@/views/dashboard/shared/DashboardShell";
 import type { Doctor, QueueState } from "@/lib/types";
 import { PageHeader, StatCard, EmptyState } from "@/components/dashboard/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
