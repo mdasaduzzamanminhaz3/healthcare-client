@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth";
-import { Logo } from "@/components/brand/logo";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 
 export default function RegisterPage() {
@@ -25,19 +24,14 @@ export default function RegisterPage() {
     } finally { setBusy(false); }
   }
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-blue-50/50 px-4 py-10">
-      <Logo />
-      <Card className="mt-6 w-full max-w-md"><CardContent className="py-6">
-        <h1 className="text-xl font-bold text-slate-900">Create patient account</h1>
-        <p className="mt-1 text-sm text-slate-500">One account works at every branch.</p>
-        <form onSubmit={submit} className="mt-5 space-y-4">
-          <div><Label>Full name</Label><Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-          <div><Label>Email</Label><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
-          <div><Label>Password</Label><Input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" /></div>
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Creating account…" : "Create account"}</Button>
-        </form>
-        <p className="mt-5 text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-medium text-blue-700 hover:underline">Sign in</Link></p>
-      </CardContent></Card>
-    </div>
+    <AuthShell title="Create patient account" sub="One account and one Health ID work at every Niramoy branch."
+      footer={<>Already have an account? <Link href="/login" className="font-bold text-blue-700 hover:underline">Sign in</Link></>}>
+      <form onSubmit={submit} className="mt-6 space-y-4">
+        <div><Label>Full name</Label><Input required autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your full name" /></div>
+        <div><Label>Email</Label><Input type="email" required autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" /></div>
+        <div><Label>Password</Label><Input type="password" required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="At least 8 characters" /></div>
+        <Button type="submit" size="lg" variant="accent" className="w-full" disabled={busy}>{busy ? "Creating account…" : "Create account"}</Button>
+      </form>
+    </AuthShell>
   );
 }

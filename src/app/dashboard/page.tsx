@@ -45,13 +45,13 @@ export default function OverviewPage() {
         description={`${titleCase(user.role)} dashboard · ${formatDate(new Date().toISOString())}`}
         action={["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
           ? <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book appointment</Button></Link> : undefined} />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Upcoming appointments" value={appointments === null ? "…" : upcoming.length} icon={<CalendarCheck className="h-5 w-5" />} />
-        <StatCard label="Lab orders" value={lab.length} hint={`${lab.filter((l) => l.status === "PENDING_APPROVAL").length} pending approval`} icon={<FlaskConical className="h-5 w-5" />} />
+        <StatCard tone="orange" label="Lab orders" value={lab.length} hint={`${lab.filter((l) => l.status === "PENDING_APPROVAL").length} pending approval`} icon={<FlaskConical className="h-5 w-5" />} />
         {["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
-          ? <StatCard label="Outstanding due" value={`৳${due.toLocaleString()}`} icon={<Receipt className="h-5 w-5" />} />
-          : <StatCard label="Patients in system" value={analytics?.totalPatients ?? "—"} icon={<Users className="h-5 w-5" />} />}
-        <StatCard label="Unread notifications" value={unread} icon={<Bell className="h-5 w-5" />} />
+          ? <StatCard tone="emerald" label="Outstanding due" value={`৳${due.toLocaleString()}`} icon={<Receipt className="h-5 w-5" />} />
+          : <StatCard tone="sky" label="Patients in system" value={analytics?.totalPatients ?? "—"} icon={<Users className="h-5 w-5" />} />}
+        <StatCard tone="orange" label="Unread notifications" value={unread} icon={<Bell className="h-5 w-5" />} />
       </div>
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
