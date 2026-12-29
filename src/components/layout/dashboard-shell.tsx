@@ -116,7 +116,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] flex-col overflow-hidden bg-[#172554] lg:flex">
         <div className="dot-grid-light pointer-events-none absolute inset-x-0 top-0 h-56 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <div className="anim-drift pointer-events-none absolute -left-20 top-40 h-56 w-56 rounded-full bg-blue-600/30 blur-3xl" />
-        <div className="relative border-b border-white/10 px-5 py-5"><Logo href="/dashboard" light /></div>
+        <div className="relative border-b border-white/10 px-5 py-5"><Logo href="/" light /></div>
         <p className="relative px-6 pb-2 pt-5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-blue-300/80">Workspace</p>
         <nav className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-4">
           {items.map((item) => {
@@ -152,7 +152,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       {/* mobile app header */}
       <header className="sticky top-0 z-40 border-b border-[#e3eaf4]/80 bg-white/92 backdrop-blur-md lg:hidden">
         <div className="flex h-[60px] items-center justify-between px-4">
-          <Logo href="/dashboard" />
+          <Logo href="/" />
           <div className="flex items-center gap-1.5">
             <Link href="/dashboard/notifications" aria-label="Notifications" className="relative rounded-full bg-blue-50 p-2.5 text-blue-800 active:scale-95">
               <Bell className="h-5 w-5" />
