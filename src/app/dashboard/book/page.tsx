@@ -82,8 +82,8 @@ function BookForm() {
   return (
     <div>
       <PageHeader title="Book appointment" description="Real available slots — once booked, your serial is guaranteed." />
-      <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-        <Card><CardHeader><CardTitle>1. Doctor & date</CardTitle></CardHeader><CardContent className="space-y-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Card className="min-w-0"><CardHeader><CardTitle>1. Doctor & date</CardTitle></CardHeader><CardContent className="space-y-4">
           {isStaffBooking && (
             <div>
               <Label>Patient (search by name, phone or Health ID)</Label>
@@ -110,7 +110,7 @@ function BookForm() {
           </div>
           <div>
             <Label>Date</Label>
-            <div className="flex gap-2 overflow-x-auto pb-1">
+            <div className="flex max-w-full gap-2 overflow-x-auto pb-2 [-webkit-overflow-scrolling:touch]">
               {nextDays(14).map((d) => {
                 const dt = new Date(d + "T00:00:00");
                 return (
@@ -127,7 +127,7 @@ function BookForm() {
           </div>
         </CardContent></Card>
 
-        <Card><CardHeader><CardTitle>2. Available slots</CardTitle></CardHeader><CardContent>
+        <Card className="min-w-0"><CardHeader><CardTitle>2. Available slots</CardTitle></CardHeader><CardContent>
           {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
             : slots.length === 0 ? <EmptyState message="Doctor is not available on this day. Try another date." />
             : <div className="grid grid-cols-3 gap-2">

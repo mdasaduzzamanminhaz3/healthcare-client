@@ -128,3 +128,5 @@ body {
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+html, body { overflow-x: clip; }

@@ -79,7 +79,7 @@ export default function QueuePage() {
         <div><Label>Date</Label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
       </CardContent></Card>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <StatCard label="Now serving serial" value={queue?.currentSerial ?? "—"} icon={<Megaphone className="h-5 w-5" />} />
         <StatCard label="Waiting patients" value={queue?.waitingCount ?? 0} icon={<Users className="h-5 w-5" />} />
         <Card><CardContent className="flex h-full items-center">

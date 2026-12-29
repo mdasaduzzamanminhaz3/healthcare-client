@@ -45,7 +45,7 @@ export default function PatientsPage() {
   return (
     <div>
       <PageHeader title="Patients" description="One Health ID across all branches. Edits are protected by optimistic locking." />
-      <div className="relative mb-5 max-w-md">
+      <div className="relative mb-5 w-full max-w-xl">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <Input className="pl-9" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone or Health ID" />
       </div>
@@ -67,13 +67,13 @@ export default function PatientsPage() {
       {editing && (
         <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Edit {editing.fullName} ({editing.healthId})</CardTitle></CardHeader>
           <CardContent className="flex flex-wrap items-end gap-3">
-            <div className="w-64"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+            <div className="w-full min-w-0 flex-1 sm:w-64 sm:flex-none"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
             <Button onClick={savePhone}>Save</Button>
             <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
           </CardContent></Card>
       )}
       {patients === null ? <p className="text-sm text-slate-400">Searching…</p>
-        : patients.length === 0 ? <EmptyState message="No patients match your search." />
+        : patients.length === 0 ? <EmptyState message="Search by name, phone or Health ID to find a patient." />
         : <div className="space-y-3">{patients.map((p) => (
             <Card key={p.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">

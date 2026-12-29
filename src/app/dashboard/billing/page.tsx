@@ -72,7 +72,7 @@ export default function BillingPage() {
       <PageHeader title="Billing" description="Append-only ledger — payments, discounts and refunds are never edited or deleted."
         action={isStaff ? <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New invoice</Button> : undefined} />
       {isStaff && totals && (
-        <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Total billed" value={formatMoney(totals.billed ?? totals.totalBilled)} icon={<Receipt className="h-5 w-5" />} />
           <StatCard label="Collected" value={formatMoney(totals.collected ?? totals.totalCollected)} />
           <StatCard label="Discounts" value={formatMoney(totals.discount ?? totals.totalDiscount)} />

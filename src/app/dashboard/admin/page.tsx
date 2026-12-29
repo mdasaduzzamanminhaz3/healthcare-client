@@ -19,13 +19,13 @@ export default function AdminPage() {
   return (
     <div>
       <PageHeader title="Admin analytics" description="Operations across all branches, with a full audit trail." />
-      {!data ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div> : (
+      {!data ? <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Total patients" value={data.totalPatients ?? "—"} icon={<Users className="h-5 w-5" />} />
             <StatCard label="Appointments today" value={data.appointmentsToday ?? "—"} hint={`${data.totalAppointments ?? 0} total`} icon={<CalendarCheck className="h-5 w-5" />} />
-            <StatCard label="Lab pending approval" value={data.pendingApproval ?? data.pendingLabApprovals ?? "—"} hint={`${data.totalLabOrders ?? 0} lab orders`} icon={<FlaskConical className="h-5 w-5" />} />
-            <StatCard label="Branches" value={data.totalBranches ?? "—"} hint={`${data.totalDoctors ?? 0} doctors · ${data.waitingNow ?? 0} waiting now`} icon={<Building2 className="h-5 w-5" />} />
+            <StatCard label="Lab pending approval" value={data.labReportsPendingApproval ?? data.pendingApproval ?? "—"} hint={`${data.totalLabOrders ?? 0} lab orders`} icon={<FlaskConical className="h-5 w-5" />} />
+            <StatCard label="Branches" value={data.totalBranches ?? "—"} hint={`${data.totalDoctors ?? 0} doctors · ${data.patientsWaitingNow ?? data.waitingNow ?? 0} waiting now`} icon={<Building2 className="h-5 w-5" />} />
           </div>
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <Card><CardHeader><CardTitle>Appointments by status</CardTitle></CardHeader><CardContent><StatusBarChart data={data.appointmentsByStatus ?? {}} /></CardContent></Card>
@@ -33,17 +33,17 @@ export default function AdminPage() {
           </div>
           <Card className="mt-5"><CardHeader><CardTitle>Billing summary</CardTitle></CardHeader><CardContent>
             <div className="grid gap-3 text-sm sm:grid-cols-4">
-              <p>Billed<br /><span className="text-lg font-bold">{formatMoney(billing.billed ?? billing.totalBilled)}</span></p>
-              <p>Collected<br /><span className="text-lg font-bold text-blue-700">{formatMoney(billing.collected ?? billing.totalCollected)}</span></p>
-              <p>Discount<br /><span className="text-lg font-bold">{formatMoney(billing.discount ?? billing.totalDiscount)}</span></p>
-              <p>Due<br /><span className="text-lg font-bold text-red-600">{formatMoney(billing.due ?? billing.totalDue)}</span></p>
+              <p>Billed<br /><span className="text-lg font-bold">{formatMoney(billing.billedAmount ?? billing.billed ?? billing.totalBilled)}</span></p>
+              <p>Collected<br /><span className="text-lg font-bold text-blue-700">{formatMoney(billing.collectedAmount ?? billing.collected ?? billing.totalCollected)}</span></p>
+              <p>Discount<br /><span className="text-lg font-bold">{formatMoney(billing.discountAmount ?? billing.discount ?? billing.totalDiscount)}</span></p>
+              <p>Due<br /><span className="text-lg font-bold text-red-600">{formatMoney(billing.dueAmount ?? billing.due ?? billing.totalDue)}</span></p>
             </div>
           </CardContent></Card>
         </>
       )}
       <Card className="mt-5"><CardHeader><CardTitle>Audit log (latest 20)</CardTitle></CardHeader><CardContent>
         {logs === null ? <Skeleton className="h-40" /> : logs.length === 0 ? <p className="text-sm text-slate-400">No audit entries.</p> : (
-          <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[620px] text-left text-sm">
             <thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
               <th className="py-2 pr-3">When</th><th className="py-2 pr-3">Action</th><th className="py-2 pr-3">Entity</th><th className="py-2">By</th></tr></thead>
             <tbody>{logs.map((l) => (

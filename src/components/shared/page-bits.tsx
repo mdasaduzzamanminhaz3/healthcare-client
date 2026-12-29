@@ -7,7 +7,7 @@ export function PageHeader({ title, description, action }: { title: string; desc
   return (
     <div className="anim-rise mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-extrabold leading-tight tracking-tight text-[#0b1b33] sm:text-[30px]">{title}</h1>
+        <h1 className="font-[family-name:var(--font-display)] text-[26px] font-extrabold leading-tight tracking-tight text-[#0b1b33] sm:text-[26px] sm:text-[30px]">{title}</h1>
         {description && <p className="mt-1 text-sm font-medium text-slate-500">{description}</p>}
       </div>
       {action}
@@ -28,13 +28,13 @@ export function StatCard({ label, value, hint, icon, tone = "blue" }: {
   return (
     <Card className="card-lift group relative overflow-hidden">
       <div className="dot-grid absolute -right-5 -top-5 h-20 w-20 rounded-full opacity-60 transition-transform duration-500 group-hover:scale-125" />
-      <CardContent className="relative flex items-start justify-between gap-3 py-5">
+      <CardContent className="relative flex items-start justify-between gap-2 px-4 py-4 sm:gap-3 sm:px-6 sm:py-5">
         <div className="min-w-0">
-          <p className="pr-1 text-[11px] font-bold uppercase leading-snug tracking-[0.06em] text-slate-500 sm:text-[12px]">{label}</p>
-          <p className="mt-1.5 font-[family-name:var(--font-display)] text-[30px] font-extrabold leading-none tracking-tight text-[#0b1b33]">{value}</p>
+          <p className="text-[10px] font-bold uppercase leading-snug tracking-[0.04em] [overflow-wrap:anywhere] sm:text-[12px] sm:tracking-[0.06em] text-slate-500 sm:text-[12px]">{label}</p>
+          <p className="mt-1.5 font-[family-name:var(--font-display)] text-[26px] sm:text-[30px] font-extrabold leading-none tracking-tight text-[#0b1b33]">{value}</p>
           {hint && <p className="mt-2 text-xs font-semibold text-orange-600">{hint}</p>}
         </div>
-        {icon && <div className={cn("flex h-10 w-10 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110", TONES[tone])}>{icon}</div>}
+        {icon && <div className={cn("flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110", TONES[tone])}>{icon}</div>}
       </CardContent>
     </Card>
   );
