@@ -132,7 +132,7 @@ export default function HomePage() {
             {stats.map((s, i) => (
               <div key={s.label} className={`px-4 py-6 text-center ${i >= 2 ? "border-t border-[#e3eaf4] lg:border-t-0" : ""}`}>
                 <p className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-blue-800 sm:text-4xl">
-                  {branches === null || doctors === null ? "—" : <CountUp value={s.value} />}{s.suffix}
+                  {s.value === 0 ? "—" : <CountUp value={s.value} />}{s.suffix}
                 </p>
                 <p className="mt-1 text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">{s.label}</p>
               </div>
@@ -314,7 +314,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-[13px] text-slate-500 sm:px-6">
-          <p>© {new Date().getFullYear()} Niramoy Healthcare &amp; Diagnostic Center</p>
+          <p>© 2026 Niramoy Healthcare &amp; Diagnostic Center</p>
           <p>Book · Queue · Report · Bill — one Health ID</p>
         </div>
       </footer>
