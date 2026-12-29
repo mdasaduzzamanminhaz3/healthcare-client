@@ -48,7 +48,8 @@ export default function LabPage() {
 
   // Role lists mirror the backend lab routes exactly.
   const canCreate = user && ["RECEPTIONIST", "DOCTOR", "LAB_TECH"].includes(user.role);
-  const canAdvance = user && ["LAB_TECH", "PATHOLOGIST", "RECEPTIONIST"].includes(user.role);
+  const canAdvance = user && ["LAB_TECH", "PATHOLOGIST"].includes(user.role);
+  const canViewReport = user && user.role !== "RECEPTIONIST";
   const canApprove = user && ["PATHOLOGIST", "DOCTOR"].includes(user.role);
   const canReport = user && ["LAB_TECH", "PATHOLOGIST"].includes(user.role);
 
@@ -201,7 +202,7 @@ export default function LabPage() {
                   <Button size="sm" variant="outline" onClick={() => setReportFor(o)}><FileText className="h-4 w-4" /> {["APPROVED", "DELIVERED"].includes(o.status) ? "Correct report" : "Submit report"}</Button>}
                 {canApprove && o.status === "PENDING_APPROVAL" &&
                   <Button size="sm" onClick={() => approve(o)}><CheckCircle2 className="h-4 w-4" /> Approve</Button>}
-                <Button size="sm" variant="ghost" onClick={() => view(o)}>View report</Button>
+                {canViewReport && <Button size="sm" variant="ghost" onClick={() => view(o)}>View report</Button>}
               </div>
             </CardContent></Card>))}</div>}
     </div>

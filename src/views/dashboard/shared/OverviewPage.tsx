@@ -29,8 +29,10 @@ export default function OverviewPage() {
   const load = useCallback(() => {
     if (!user) return;
     setError("");
-    api<Appointment[]>("/api/appointments").then(setAppointments)
-      .catch((err) => { setAppointments([]); setError(err instanceof Error ? err.message : "Could not load appointments."); });
+    if (["PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN"].includes(user.role))
+      api<Appointment[]>("/api/appointments").then(setAppointments)
+        .catch((err) => { setAppointments([]); setError(err instanceof Error ? err.message : "Could not load appointments."); });
+    else setAppointments([]);
     api<LabOrder[]>("/api/lab/orders").then(setLab).catch(() => {});
     if (["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role))
       api<Invoice[]>("/api/billing/invoices").then(setInvoices).catch(() => {});
@@ -58,7 +60,9 @@ export default function OverviewPage() {
         action={["PATIENT", "RECEPTIONIST"].includes(user.role)
           ? <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book appointment</Button></Link> : undefined} />
       <div className="stagger grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4">
-        <StatCard label="Upcoming appointments" value={appointments === null ? "…" : upcoming.length} icon={<CalendarCheck className="h-5 w-5" />} />
+        {["LAB_TECH", "PATHOLOGIST"].includes(user.role)
+          ? <StatCard label="Samples in progress" value={labInProgress} hint={`${labPending} pending approval`} icon={<CalendarCheck className="h-5 w-5" />} />
+          : <StatCard label="Upcoming appointments" value={appointments === null ? "…" : upcoming.length} icon={<CalendarCheck className="h-5 w-5" />} />}
         <StatCard tone="orange" label="Lab orders" value={lab.length} hint={`${lab.filter((l) => l.status === "PENDING_APPROVAL").length} pending approval`} icon={<FlaskConical className="h-5 w-5" />} />
         {["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
           ? <StatCard tone="emerald" label="Outstanding due" value={`৳${due.toLocaleString()}`} icon={<Receipt className="h-5 w-5" />} />
@@ -71,12 +75,14 @@ export default function OverviewPage() {
       </div>
 
       <div className="stagger mt-5 grid gap-4 lg:grid-cols-2">
+        {!["LAB_TECH", "PATHOLOGIST"].includes(user.role) && (
         <Card><CardHeader><CardTitle>Appointments by status</CardTitle></CardHeader>
-          <CardContent><StatusBarChart data={analytics?.appointmentsByStatus ?? countBy(appointments ?? [])} /></CardContent></Card>
+          <CardContent><StatusBarChart data={analytics?.appointmentsByStatus ?? countBy(appointments ?? [])} /></CardContent></Card>)}
         <Card><CardHeader><CardTitle>Lab orders by status</CardTitle></CardHeader>
           <CardContent><StatusBarChart data={analytics?.labOrdersByStatus ?? countBy(lab)} /></CardContent></Card>
       </div>
 
+      {!["LAB_TECH", "PATHOLOGIST"].includes(user.role) && (
       <Card className="mt-5"><CardHeader><CardTitle>Upcoming appointments</CardTitle></CardHeader>
         <CardContent>
           {appointments === null ? <ListSkeleton rows={3} /> : error
@@ -91,7 +97,7 @@ export default function OverviewPage() {
                   </div>
                   <StatusBadge status={a.status} />
                 </li>))}</ul>}
-        </CardContent></Card>
+        </CardContent></Card>)}
     </div>
   );
 }
