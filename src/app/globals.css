@@ -41,32 +41,9 @@ body {
   background-size: 44px 44px;
 }
 
-/* ---------- keyframes: transform / opacity / stroke only ---------- */
-@keyframes float-y {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
-}
-@keyframes drift {
-  0%, 100% { transform: translate3d(0,0,0) scale(1); }
-  50% { transform: translate3d(26px,-18px,0) scale(1.06); }
-}
-@keyframes dash-move { to { stroke-dashoffset: -28; } }
-@keyframes ecg-draw {
-  0% { stroke-dashoffset: 640; }
-  55% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -640; }
-}
-@keyframes pulse-dot {
-  0% { box-shadow: 0 0 0 0 rgba(249,115,22,.45); }
-  70% { box-shadow: 0 0 0 9px rgba(249,115,22,0); }
-  100% { box-shadow: 0 0 0 0 rgba(249,115,22,0); }
-}
-@keyframes ring-expand {
-  0% { transform: scale(.55); opacity: .5; }
-  100% { transform: scale(1.5); opacity: 0; }
-}
+/* ---------- keyframes: one-time, transform/opacity only; no infinite decorative motion ---------- */
 @keyframes rise-in {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes sheet-up {
@@ -74,41 +51,30 @@ body {
   to { transform: translateY(0); }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes shimmer {
-  from { background-position: -400px 0; }
-  to { background-position: 400px 0; }
-}
-@keyframes ticker {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
 }
 
-.anim-float { animation: float-y 5.5s ease-in-out infinite; }
-.anim-float-slow { animation: float-y 7.5s ease-in-out infinite; }
-.anim-drift { animation: drift 14s ease-in-out infinite; }
-.anim-drift-rev { animation: drift 18s ease-in-out infinite reverse; }
-.anim-rise { animation: rise-in .7s cubic-bezier(.22,.8,.32,1) both; }
+.anim-rise { animation: rise-in .4s cubic-bezier(.22,.8,.32,1) both; }
 .anim-fade { animation: fade-in .35s ease both; }
 .anim-sheet { animation: sheet-up .34s cubic-bezier(.22,.8,.32,1) both; }
-.pulse-dot { animation: pulse-dot 2s ease-out infinite; }
-.ring-expand { animation: ring-expand 2.6s ease-out infinite; }
-.route-dash { stroke-dasharray: 7 7; animation: dash-move 1.1s linear infinite; }
-.ecg-line { stroke-dasharray: 640; animation: ecg-draw 4.2s ease-in-out infinite; }
+.route-dash { stroke-dasharray: 7 7; }
+
 
 /* scroll reveal (IntersectionObserver adds .is-visible) */
 .reveal {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity .7s cubic-bezier(.22,.8,.32,1), transform .7s cubic-bezier(.22,.8,.32,1);
+  transform: translateY(10px);
+  transition: opacity .4s ease, transform .4s ease;
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
 /* skeleton shimmer */
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #e8eef7 25%, #f4f8ff 50%, #e8eef7 75%);
-  background-size: 800px 100%;
-  animation: shimmer 1.5s linear infinite;
+  background: #e8eef7;
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
 }
 
 /* card hover lift — transform + shadow only */
@@ -130,3 +96,9 @@ body {
 }
 
 html, body { overflow-x: clip; }
+
+/* soft colour wash without filter blur (cheap to paint, static) */
+.blob-blue { background: radial-gradient(circle, rgba(147,197,253,.45), transparent 70%); }
+.blob-orange { background: radial-gradient(circle, rgba(254,215,170,.55), transparent 70%); }
+.blob-blue-deep { background: radial-gradient(circle, rgba(37,99,235,.4), transparent 70%); }
+.blob-orange-deep { background: radial-gradient(circle, rgba(249,115,22,.28), transparent 70%); }

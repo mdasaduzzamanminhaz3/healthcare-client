@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
+import { ListSkeleton } from "@/components/ui/skeleton";
 import type { Patient } from "@/lib/types";
-import { formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime, initialOf } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,15 +14,22 @@ import { Input, Label } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 
 export default function PatientsPage() {
+  useRequireRole("DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN");
   const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
   const [patients, setPatients] = useState<Patient[] | null>(null);
   const [history, setHistory] = useState<any>(null);
   const [editing, setEditing] = useState<Patient | null>(null);
   const [phone, setPhone] = useState("");
 
   useEffect(() => {
+    // Empty query returns 400 from the API — don't fire it at all.
+    if (!query.trim()) { setPatients(null); setSearching(false); return; }
+    setSearching(true);
     const t = setTimeout(() => {
-      api<Patient[]>(`/api/patients/search?q=${encodeURIComponent(query)}`).then(setPatients).catch(() => setPatients([]));
+      api<Patient[]>(`/api/patients/search?q=${encodeURIComponent(query)}`)
+        .then(setPatients).catch(() => setPatients([]))
+        .finally(() => setSearching(false));
     }, 350);
     return () => clearTimeout(t);
   }, [query]);
@@ -72,12 +81,13 @@ export default function PatientsPage() {
             <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
           </CardContent></Card>
       )}
-      {patients === null ? <p className="text-sm text-slate-400">Searching…</p>
-        : patients.length === 0 ? <EmptyState message="Search by name, phone or Health ID to find a patient." />
+      {searching ? <ListSkeleton rows={3} />
+        : patients === null ? <EmptyState message="Search by name, phone or Health ID to find a patient." />
+        : patients.length === 0 ? <EmptyState message="No patient matched that search. Try a name, phone number or Health ID." />
         : <div className="space-y-3">{patients.map((p) => (
             <Card key={p.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-800">{p.fullName.charAt(0)}</span>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-800">{initialOf(p.fullName)}</span>
                 <div><p className="font-semibold text-slate-900">{p.fullName} <span className="text-xs font-medium text-blue-700">{p.healthId}</span></p>
                 <p className="text-xs text-slate-500">{p.phone ?? ""}{p.bloodGroup ? ` · ${p.bloodGroup}` : ""}{p.dateOfBirth ? ` · DOB ${formatDate(p.dateOfBirth)}` : ""}</p></div>
               </div>

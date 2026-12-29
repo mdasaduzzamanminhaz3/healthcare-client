@@ -17,7 +17,7 @@ export default function RegisterPage() {
     e.preventDefault(); setBusy(true);
     try {
       const user = await register(form.name, form.email, form.password);
-      toast.success(`Account created. Welcome, ${user.name}`);
+      toast.success(`Account created. Welcome, ${user.name || user.email || "there"}`);
       router.push("/dashboard");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Registration failed");

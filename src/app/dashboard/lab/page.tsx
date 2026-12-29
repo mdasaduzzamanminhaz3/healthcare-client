@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, FileText, FlaskConical, Plus } from "lucide-react";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { Branch, LabOrder, Patient } from "@/lib/types";
 import { formatDate, formatDateTime, formatMoney, humanizeKey, titleCase } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
@@ -20,7 +20,7 @@ const NEXT: Record<string, { status: string; label: string }> = {
 };
 
 export default function LabPage() {
-  const { user } = useAuth();
+  const { user } = useRequireRole("PATIENT", "DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN");
   const [orders, setOrders] = useState<LabOrder[] | null>(null);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
@@ -31,9 +31,12 @@ export default function LabPage() {
   const [reportForm, setReportForm] = useState({ result: "", notes: "", reason: "" });
   const [viewReport, setViewReport] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const load = useCallback(() => {
-    api<LabOrder[]>(`/api/lab/orders${statusFilter ? `?status=${statusFilter}` : ""}`).then(setOrders).catch(() => setOrders([]));
+    setError("");
+    api<LabOrder[]>(`/api/lab/orders${statusFilter ? `?status=${statusFilter}` : ""}`).then(setOrders)
+      .catch((err) => { setOrders([]); setError(err instanceof Error ? err.message : "Could not load lab orders."); });
   }, [statusFilter]);
   useEffect(load, [load]);
   useEffect(() => { api<Branch[]>("/api/branches").then((b) => { setBranches(b); setForm((f) => ({ ...f, branchId: b[0]?.id ?? "" })); }).catch(() => {}); }, []);
@@ -43,12 +46,15 @@ export default function LabPage() {
     return () => clearTimeout(t);
   }, [form.patientQuery, form.patientId]);
 
-  const isStaff = user && user.role !== "PATIENT";
+  // Role lists mirror the backend lab routes exactly.
+  const canCreate = user && ["RECEPTIONIST", "DOCTOR", "LAB_TECH", "ADMIN"].includes(user.role);
+  const canAdvance = user && ["LAB_TECH", "PATHOLOGIST", "RECEPTIONIST", "ADMIN"].includes(user.role);
   const canApprove = user && ["PATHOLOGIST", "DOCTOR"].includes(user.role);
   const canReport = user && ["LAB_TECH", "PATHOLOGIST", "ADMIN"].includes(user.role);
 
   async function createOrder() {
-    if (!form.patientId || !form.testName || !form.price) return toast.error("Patient, test name and price are required");
+    if (!form.patientId || !form.testName.trim()) return toast.error("Patient and test name are required");
+    if (!(Number(form.price) > 0)) return toast.error("Price must be greater than ৳0");
     setBusy(true);
     try {
       const o = await api<any>("/api/lab/orders", { method: "POST", body: JSON.stringify({ patientId: form.patientId, branchId: form.branchId, testName: form.testName, price: Number(form.price) }) });
@@ -64,6 +70,9 @@ export default function LabPage() {
   }
   async function submitReport() {
     if (!reportFor) return;
+    if (!reportForm.result.trim()) return toast.error("Report result is required");
+    if (["APPROVED", "DELIVERED"].includes(reportFor.status) && !reportForm.reason.trim())
+      return toast.error("A revision reason is required when correcting an approved report");
     let resultData: unknown;
     try { resultData = reportForm.result.trim().startsWith("{") ? JSON.parse(reportForm.result) : { result: reportForm.result }; }
     catch { return toast.error("Result JSON is invalid"); }
@@ -76,6 +85,7 @@ export default function LabPage() {
     finally { setBusy(false); }
   }
   async function approve(order: LabOrder) {
+    if (!window.confirm(`Approve the ${order.testName} report for ${order.patientName ?? "this patient"}? The patient will be notified and can view it.`)) return;
     try { await api(`/api/lab/orders/${order.id}/approve`, { method: "POST" }); toast.success("Report approved — patient has been notified"); load(); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Approve failed"); }
   }
@@ -92,10 +102,10 @@ export default function LabPage() {
             <option value="">All statuses</option>
             {["ORDERED", "SAMPLE_COLLECTED", "IN_LAB_PROCESSING", "PENDING_APPROVAL", "APPROVED", "DELIVERED"].map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}
           </Select>
-          {isStaff && <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New order</Button>}
+          {canCreate && <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New order</Button>}
         </div>} />
 
-      {showCreate && isStaff && (
+      {showCreate && canCreate && (
         <Card className="mb-5"><CardHeader><CardTitle>New lab order</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="relative"><Label>Patient</Label>
             <Input value={form.patientQuery} onChange={(e) => setForm({ ...form, patientQuery: e.target.value, patientId: "" })} placeholder="Search name / phone / Health ID" />
@@ -109,7 +119,7 @@ export default function LabPage() {
           <div><Label>Branch</Label><Select value={form.branchId} onChange={(e) => setForm({ ...form, branchId: e.target.value })}>
             {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></div>
           <div><Label>Test name</Label><Input value={form.testName} onChange={(e) => setForm({ ...form, testName: e.target.value })} placeholder="e.g. CBC, HbA1c, Lipid Profile" /></div>
-          <div><Label>Price (৳)</Label><Input type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
+          <div><Label>Price (৳)</Label><Input type="number" min="1" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></div>
           <Button disabled={busy} onClick={createOrder}><FlaskConical className="h-4 w-4" /> Create order</Button>
         </CardContent></Card>
       )}
@@ -176,7 +186,8 @@ export default function LabPage() {
           </CardContent></Card>);
       })()}
 
-      {orders === null ? <ListSkeleton /> : orders.length === 0 ? <EmptyState message="No lab orders found." />
+      {orders === null ? <ListSkeleton /> : error ? <EmptyState message={error} onRetry={() => { setOrders(null); load(); }} />
+        : orders.length === 0 ? <EmptyState message="No lab orders found." />
         : <div className="space-y-3">{orders.map((o) => (
             <Card key={o.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -185,7 +196,7 @@ export default function LabPage() {
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={o.status} />
-                {isStaff && NEXT[o.status] && <Button size="sm" variant="soft" onClick={() => advance(o)}>{NEXT[o.status].label}</Button>}
+                {canAdvance && NEXT[o.status] && <Button size="sm" variant="soft" onClick={() => advance(o)}>{NEXT[o.status].label}</Button>}
                 {canReport && ["IN_LAB_PROCESSING", "PENDING_APPROVAL", "APPROVED", "DELIVERED"].includes(o.status) &&
                   <Button size="sm" variant="outline" onClick={() => setReportFor(o)}><FileText className="h-4 w-4" /> {["APPROVED", "DELIVERED"].includes(o.status) ? "Correct report" : "Submit report"}</Button>}
                 {canApprove && o.status === "PENDING_APPROVAL" &&

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Bell, Check } from "lucide-react";
 import { api } from "@/lib/api";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { NotificationItem } from "@/lib/types";
 import { formatDate, cn } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
@@ -11,10 +12,14 @@ import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function NotificationsPage() {
+  useRequireRole("PATIENT", "DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN");
   const [rows, setRows] = useState<NotificationItem[] | null>(null);
   const [unread, setUnread] = useState(0);
+  const [error, setError] = useState("");
   const load = useCallback(() => {
-    api<any>("/api/notifications").then((d) => { setRows(d?.notifications ?? d ?? []); setUnread(d?.unreadCount ?? 0); }).catch(() => setRows([]));
+    setError("");
+    api<any>("/api/notifications").then((d) => { setRows(d?.notifications ?? d ?? []); setUnread(d?.unreadCount ?? 0); })
+      .catch((err) => { setRows([]); setError(err instanceof Error ? err.message : "Could not load notifications."); });
   }, []);
   useEffect(load, [load]);
   async function markRead(n: NotificationItem) {
@@ -24,7 +29,8 @@ export default function NotificationsPage() {
   return (
     <div>
       <PageHeader title="Notifications" description={unread ? `${unread} unread` : "You are all caught up."} />
-      {rows === null ? <ListSkeleton /> : rows.length === 0 ? <EmptyState message="No notifications yet." />
+      {rows === null ? <ListSkeleton /> : error ? <EmptyState message={error} onRetry={() => { setRows(null); load(); }} />
+        : rows.length === 0 ? <EmptyState message="No notifications yet." />
         : <div className="space-y-3">{rows.map((n) => (
             <Card key={n.id} className={cn(!n.isRead && "border-blue-300 bg-blue-50/40")}><CardContent className="flex items-start justify-between gap-3">
               <div className="flex gap-3">

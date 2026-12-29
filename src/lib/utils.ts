@@ -8,7 +8,17 @@ export function formatDate(d?: string | null) {
 }
 export function formatMoney(v?: string | number | null) {
   const n = Number(v ?? 0);
+  if (!Number.isFinite(n)) return "৳0";
   return "৳" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+/** Local (not UTC) YYYY-MM-DD — Dhaka is UTC+6, toISOString shifts the day. */
+export function localDateString(d: Date = new Date()) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+/** Crash-safe avatar initial from a possibly-missing name/email. */
+export function initialOf(name?: string | null, email?: string | null) {
+  return (name?.trim() || email?.trim() || "?").charAt(0);
 }
 export function titleCase(s?: string | null) {
   return (s ?? "").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());

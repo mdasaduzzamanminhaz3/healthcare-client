@@ -4,7 +4,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { CalendarPlus } from "lucide-react";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { Appointment } from "@/lib/types";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { AppointmentCard } from "@/components/appointments/appointment-card";
@@ -14,16 +14,21 @@ import { titleCase } from "@/lib/utils";
 import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function AppointmentsPage() {
-  const { user } = useAuth();
+  const { user } = useRequireRole("PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN");
   const [rows, setRows] = useState<Appointment[] | null>(null);
   const [status, setStatus] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [error, setError] = useState("");
   const load = useCallback(() => {
-    api<Appointment[]>(`/api/appointments${status ? `?status=${status}` : ""}`).then(setRows).catch(() => setRows([]));
+    setError("");
+    api<Appointment[]>(`/api/appointments${status ? `?status=${status}` : ""}`).then(setRows)
+      .catch((err) => { setRows([]); setError(err instanceof Error ? err.message : "Could not load appointments."); });
   }, [status]);
   useEffect(load, [load]);
 
   async function cancel(a: Appointment) {
+    const who = user?.role === "PATIENT" ? (a.doctorName ?? "your doctor") : (a.patientName ?? "this patient");
+    if (!window.confirm(`Cancel the appointment for ${who} (serial #${a.serialNumber})? The slot will become free again.`)) return;
     setBusyId(a.id);
     try { await api(`/api/appointments/${a.id}/cancel`, { method: "PATCH" }); toast.success("Appointment cancelled. The slot is free again."); load(); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Cancel failed"); }
@@ -36,6 +41,7 @@ export default function AppointmentsPage() {
     finally { setBusyId(""); }
   }
   const canCheckIn = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
+  const canCancel = user && ["PATIENT", "RECEPTIONIST", "DOCTOR", "ADMIN"].includes(user.role);
   return (
     <div>
       <PageHeader title="Appointments" description="Serial numbers, slots and status in one place."
@@ -47,10 +53,11 @@ export default function AppointmentsPage() {
           {user && ["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role) &&
             <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book</Button></Link>}
         </div>} />
-      {rows === null ? <ListSkeleton /> : rows.length === 0 ? <EmptyState message="No appointments found." />
+      {rows === null ? <ListSkeleton /> : error ? <EmptyState message={error} onRetry={() => { setRows(null); load(); }} />
+        : rows.length === 0 ? <EmptyState message="No appointments found." />
         : <div className="space-y-3">{rows.map((a) => (
-            <AppointmentCard key={a.id} appointment={a} busy={busyId === a.id}
-              onCancel={cancel} onCheckIn={canCheckIn ? checkIn : undefined} />
+            <AppointmentCard key={a.id} appointment={a} busy={busyId === a.id} viewerRole={user?.role}
+              onCancel={canCancel ? cancel : undefined} onCheckIn={canCheckIn ? checkIn : undefined} />
           ))}</div>}
     </div>
   );

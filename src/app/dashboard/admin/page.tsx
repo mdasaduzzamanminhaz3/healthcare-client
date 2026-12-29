@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Building2, CalendarCheck, FlaskConical, Users } from "lucide-react";
 import { api } from "@/lib/api";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 import { PageHeader, StatCard } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { StatusBarChart, StatusPieChart } from "@/components/charts/status-chart
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AdminPage() {
+  useRequireRole("ADMIN");
   const [data, setData] = useState<any>(null);
   const [logs, setLogs] = useState<any[] | null>(null);
   useEffect(() => {

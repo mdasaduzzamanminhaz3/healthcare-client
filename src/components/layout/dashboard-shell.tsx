@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   BarChart3, Bell, CalendarCheck, CalendarPlus, FlaskConical, Home, LayoutDashboard,
   LogOut, Receipt, ShieldCheck, Users, type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
 import type { Role } from "@/lib/types";
-import { cn, titleCase } from "@/lib/utils";
+import { cn, initialOf, titleCase } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MobileTabBar, type TabItem } from "./mobile-tab-bar";
@@ -80,9 +81,16 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [unread, setUnread] = useState(0);
   useEffect(() => {
     if (!loading && !user) router.replace("/login?next=" + encodeURIComponent(pathname));
   }, [user, loading, pathname, router]);
+  // Real unread count for the bell dot; refetch on navigation so marking
+  // notifications read clears it.
+  useEffect(() => {
+    if (!user) return;
+    api<any>("/api/notifications").then((d) => setUnread(d?.unreadCount ?? 0)).catch(() => {});
+  }, [user, pathname]);
 
   if (loading || !user) {
     return (
@@ -115,7 +123,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       {/* desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[272px] flex-col overflow-hidden bg-[#172554] lg:flex">
         <div className="dot-grid-light pointer-events-none absolute inset-x-0 top-0 h-56 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="anim-drift pointer-events-none absolute -left-20 top-40 h-56 w-56 rounded-full bg-blue-600/30 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 top-40 h-56 w-56 rounded-full blob-blue-deep" />
         <div className="relative border-b border-white/10 px-5 py-5"><Logo href="/" light /></div>
         <p className="relative px-6 pb-2 pt-5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-blue-300/80">Workspace</p>
         <nav className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-4">
@@ -130,7 +138,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 {item.label}
                 {item.href === "/dashboard/queue" && (
                   <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold text-orange-300">
-                    <span className="pulse-dot h-1.5 w-1.5 rounded-full bg-orange-400" />LIVE
+                    <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />LIVE
                   </span>
                 )}
               </Link>
@@ -139,9 +147,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="relative border-t border-white/10 p-4">
           <div className="flex items-center gap-3 rounded-2xl bg-white/[0.07] p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 font-[family-name:var(--font-display)] text-sm font-extrabold text-white">{(user.name ?? user.email).charAt(0)}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 font-[family-name:var(--font-display)] text-sm font-extrabold text-white">{initialOf(user.name, user.email)}</span>
             <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-sm font-bold text-white">{user.name}</p>
+              <p className="truncate text-sm font-bold text-white">{user.name || user.email}</p>
               <p className="mt-0.5 flex items-center gap-1 text-[11.5px] font-medium text-blue-200"><ShieldCheck className="h-3.5 w-3.5 text-orange-400" />{titleCase(user.role)}</p>
             </div>
             <button aria-label="Sign out" onClick={signOut} className="rounded-xl p-2 text-blue-200 transition-colors hover:bg-white/10 hover:text-white"><LogOut className="h-5 w-5" /></button>
@@ -150,21 +158,21 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* mobile app header */}
-      <header className="sticky top-0 z-40 border-b border-[#e3eaf4]/80 bg-white/92 backdrop-blur-md lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-[#e3eaf4]/80 bg-white lg:hidden">
         <div className="flex h-[60px] items-center justify-between px-4">
           <Logo href="/" />
           <div className="flex items-center gap-1.5">
             <Link href="/dashboard/notifications" aria-label="Notifications" className="relative rounded-full bg-blue-50 p-2.5 text-blue-800 active:scale-95">
               <Bell className="h-5 w-5" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
+              {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />}
             </Link>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white" aria-label={user.name}>{(user.name ?? user.email).charAt(0)}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white" aria-label={user.name || user.email}>{initialOf(user.name, user.email)}</span>
           </div>
         </div>
       </header>
 
       {/* desktop topbar */}
-      <header className="sticky top-0 z-30 hidden border-b border-[#e3eaf4]/80 bg-[#f7faff]/90 backdrop-blur-md lg:ml-[272px] lg:block">
+      <header className="sticky top-0 z-30 hidden border-b border-[#e3eaf4]/80 bg-[#f7faff] lg:ml-[272px] lg:block">
         <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-8">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-blue-700">{titleCase(user.role)} workspace</p>
@@ -173,7 +181,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-2.5">
             <Link href="/dashboard/notifications" aria-label="Notifications" className="relative rounded-full border border-[#e3eaf4] bg-white p-2.5 text-slate-600 transition-shadow hover:shadow-md">
               <Bell className="h-5 w-5" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
+              {unread > 0 && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />}
             </Link>
             <Link href="/" className="flex items-center gap-2 rounded-full border border-[#e3eaf4] bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-shadow hover:shadow-md">
               <Home className="h-4 w-4 text-blue-700" /> Site home
@@ -186,7 +194,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <MobileTabBar tabs={tabs} more={more} userName={user.name} userMeta={`${user.email} · ${titleCase(user.role)}`} onLogout={signOut} />
+      <MobileTabBar tabs={tabs} more={more} userName={user.name || user.email} userMeta={`${user.email} · ${titleCase(user.role)}`} onLogout={signOut} />
     </div>
   );
 }

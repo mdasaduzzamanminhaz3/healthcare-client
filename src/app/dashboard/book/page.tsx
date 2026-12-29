@@ -1,11 +1,11 @@
 "use client";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { Doctor, Patient, Slot } from "@/lib/types";
-import { formatMoney, cn, formatTime } from "@/lib/utils";
+import { formatDate, formatMoney, cn, formatTime, localDateString } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -15,17 +15,30 @@ import { Skeleton } from "@/components/ui/skeleton";
 function nextDays(count: number) {
   return Array.from({ length: count }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() + i);
-    return d.toISOString().slice(0, 10);
+    return localDateString(d);
   });
 }
 
+/** A slot is bookable if the API says available and it is not already past today. */
+function isBookable(date: string, slot: Slot) {
+  if (!slot.available) return false;
+  if (date !== localDateString()) return true;
+  const m = slot.slotTime.match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return true;
+  const now = new Date();
+  return Number(m[1]) * 60 + Number(m[2]) > now.getHours() * 60 + now.getMinutes();
+}
+
 function BookForm() {
-  const { user } = useAuth();
+  const { user } = useRequireRole("PATIENT", "RECEPTIONIST", "ADMIN");
   const router = useRouter();
   const params = useSearchParams();
   const [doctors, setDoctors] = useState<Doctor[] | null>(null);
   const [doctorId, setDoctorId] = useState(params.get("doctorId") ?? "");
-  const [date, setDate] = useState(nextDays(14)[1]);
+  const [date, setDate] = useState(nextDays(14)[0]);
+  const [availability, setAvailability] = useState<Record<string, boolean> | null>(null);
+  const [slotsError, setSlotsError] = useState("");
+  const pickedDateRef = useRef(false);
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [slotTime, setSlotTime] = useState("");
   const [patientQuery, setPatientQuery] = useState("");
@@ -38,18 +51,41 @@ function BookForm() {
     api<Doctor[]>("/api/doctors").then((d) => {
       const named = d.filter((x) => x.fullName);
       setDoctors(named);
-      setDoctorId((prev) => prev || named[0]?.id || "");
+      setDoctorId((prev) => (prev && named.some((d) => d.id === prev) ? prev : named[0]?.id || ""));
     }).catch(() => setDoctors([]));
   }, []);
 
   const loadSlots = useCallback(() => {
     if (!doctorId || !date) return;
-    setSlots(null); setSlotTime("");
+    setSlots(null); setSlotTime(""); setSlotsError("");
     api<any>(`/api/doctors/${doctorId}/slots?date=${date}`)
       .then((d) => setSlots(d?.slots ?? []))
-      .catch(() => setSlots([]));
+      .catch((err) => { setSlots([]); setSlotsError(err instanceof Error ? err.message : "Could not load slots."); });
   }, [doctorId, date]);
   useEffect(loadSlots, [loadSlots]);
+
+  // Doctors often sit one weekday only, so defaulting to tomorrow usually
+  // lands on an empty day. Probe the next 14 days and jump to the first
+  // date that actually has a bookable slot (unless the user already picked).
+  useEffect(() => {
+    if (!doctorId) return;
+    let cancelled = false;
+    const days = nextDays(14);
+    Promise.allSettled(days.map((d) =>
+      api<any>(`/api/doctors/${doctorId}/slots?date=${d}`)
+        .then((res) => (res?.slots ?? []) as Slot[]),
+    )).then((results) => {
+      if (cancelled) return;
+      const map: Record<string, boolean> = {};
+      results.forEach((r, i) => {
+        map[days[i]] = r.status === "fulfilled" && r.value.some((s) => isBookable(days[i], s));
+      });
+      setAvailability(map);
+      const first = days.find((d) => map[d]);
+      if (first && !pickedDateRef.current) setDate(first);
+    });
+    return () => { cancelled = true; };
+  }, [doctorId]);
 
   useEffect(() => {
     if (!isStaffBooking || patientQuery.trim().length < 2) return;
@@ -103,7 +139,7 @@ function BookForm() {
           <div>
             <Label>Doctor</Label>
             {doctors === null ? <Skeleton className="h-10" /> : (
-              <Select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
+              <Select value={doctorId} onChange={(e) => { pickedDateRef.current = false; setAvailability(null); setDoctorId(e.target.value); }}>
                 {doctors.map((d) => <option key={d.id} value={d.id}>{d.fullName} — {d.specialization} ({d.branchCode})</option>)}
               </Select>
             )}
@@ -114,9 +150,10 @@ function BookForm() {
               {nextDays(14).map((d) => {
                 const dt = new Date(d + "T00:00:00");
                 return (
-                  <button key={d} onClick={() => setDate(d)}
+                  <button key={d} onClick={() => { pickedDateRef.current = true; setDate(d); }}
                     className={cn("flex w-16 shrink-0 flex-col items-center rounded-xl border px-2 py-2.5 text-sm",
-                      date === d ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300")}>
+                      date === d ? "border-blue-700 bg-blue-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-blue-300",
+                      availability && !availability[d] && date !== d && "opacity-45")}>
                     <span className="text-[11px] font-medium uppercase">{dt.toLocaleDateString("en-GB", { weekday: "short" })}</span>
                     <span className="text-base font-bold">{dt.getDate()}</span>
                     <span className="text-[11px]">{dt.toLocaleDateString("en-GB", { month: "short" })}</span>
@@ -129,17 +166,36 @@ function BookForm() {
 
         <Card className="min-w-0"><CardHeader><CardTitle>2. Available slots</CardTitle></CardHeader><CardContent>
           {slots === null ? <div className="grid grid-cols-3 gap-2">{Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
-            : slots.length === 0 ? <EmptyState message="Doctor is not available on this day. Try another date." />
+            : slotsError ? <EmptyState message={slotsError} onRetry={loadSlots} />
+            : !slots.some((s) => isBookable(date, s)) ? (() => {
+                const weekday = new Date(date + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long" });
+                const next = nextDays(14).find((d) => d > date && availability?.[d]);
+                return (
+                  <div className="space-y-3">
+                    <EmptyState message={slots.length === 0
+                      ? `Doctor is not available on this ${weekday}.${next ? ` Next available date is ${formatDate(next)}.` : " Try another date."}`
+                      : `No bookable slots left on this day.${next ? ` Next available date is ${formatDate(next)}.` : ""}`} />
+                    {next && <Button variant="soft" className="w-full" onClick={() => { pickedDateRef.current = true; setDate(next); }}>
+                      Go to {formatDate(next)}</Button>}
+                  </div>
+                );
+              })()
             : <div className="grid grid-cols-3 gap-2">
-                {slots.map((s) => (
-                  <button key={s.slotTime} disabled={!s.available} onClick={() => setSlotTime(s.slotTime)}
+                {slots.map((s) => {
+                  const bookable = isBookable(date, s);
+                  const past = s.available && !bookable;
+                  return (
+                  <button key={s.slotTime} disabled={!bookable} onClick={() => setSlotTime(s.slotTime)}
+                    title={past ? "This time has already passed" : undefined}
                     className={cn("h-10 rounded-lg border text-sm font-medium",
                       slotTime === s.slotTime ? "border-blue-700 bg-blue-700 text-white"
-                        : s.available ? "border-slate-200 bg-white text-slate-700 hover:border-blue-400"
+                        : bookable ? "border-slate-200 bg-white text-slate-700 hover:border-blue-400"
+                        : past ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300"
                         : "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through")}>
                     {formatTime(s.slotTime)}
                   </button>
-                ))}
+                  );
+                })}
               </div>}
           {doctor && (
             <div className="mt-5 space-y-1.5 border-t border-slate-100 pt-4 text-sm text-slate-600">

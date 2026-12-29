@@ -30,7 +30,7 @@ function LoginForm() {
     setBusy(true);
     try {
       const user = await login(demoEmail ?? email, demoEmail ? "Demo@1234" : password);
-      toast.success(`Welcome back, ${user.name}`);
+      toast.success(`Welcome back, ${user.name || user.email || "there"}`);
       router.push(params.get("next") ?? "/dashboard");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed. The server may be waking up — try again in a few seconds.");

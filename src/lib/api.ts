@@ -17,9 +17,24 @@ export function clearSession() { [ACCESS, REFRESH, USER].forEach((k) => localSto
 
 export class ApiError extends Error { status: number; constructor(status: number, message: string) { super(message); this.status = status; } }
 
+export const WAKING_UP = "Server is waking up — please try again in a few seconds.";
+
+/** fetch that turns network failure (cold start / offline) into a friendly error. */
+async function fetchOrFriendly(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch {
+    throw new ApiError(0, WAKING_UP);
+  }
+}
+
 async function parse(res: Response) {
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, body?.message ?? body?.error ?? `Request failed (${res.status})`);
+  if (!res.ok) {
+    // 502/503/504 = Render free tier still waking up, not a real app error.
+    if (res.status >= 502 && res.status <= 504) throw new ApiError(res.status, WAKING_UP);
+    throw new ApiError(res.status, body?.message ?? body?.error ?? `Request failed (${res.status})`);
+  }
   return body?.data ?? body;
 }
 
@@ -40,7 +55,7 @@ async function refreshAccessToken(): Promise<boolean> {
 
 export async function api<T = any>(path: string, options: RequestInit = {}, retry = true): Promise<T> {
   const token = getAccessToken();
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetchOrFriendly(`${API_URL}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(options.headers ?? {}) },
   });
@@ -49,7 +64,7 @@ export async function api<T = any>(path: string, options: RequestInit = {}, retr
 }
 
 export async function login(email: string, password: string) {
-  const signIn = await fetch(`${API_URL}/api/auth/sign-in/email`, {
+  const signIn = await fetchOrFriendly(`${API_URL}/api/auth/sign-in/email`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
@@ -58,14 +73,14 @@ export async function login(email: string, password: string) {
     const body = await signIn.json().catch(() => ({}));
     throw new ApiError(signIn.status, body?.message ?? "Invalid email or password");
   }
-  const tokenRes = await fetch(`${API_URL}/api/auth/token`, { method: "POST", credentials: "include" });
+  const tokenRes = await fetchOrFriendly(`${API_URL}/api/auth/token`, { method: "POST", credentials: "include" });
   const data = await parse(tokenRes);
   storeSession(data.accessToken, data.refreshToken, data.user);
   return data.user;
 }
 
 export async function register(name: string, email: string, password: string) {
-  const res = await fetch(`${API_URL}/api/auth/sign-up/email`, {
+  const res = await fetchOrFriendly(`${API_URL}/api/auth/sign-up/email`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, email, password }),

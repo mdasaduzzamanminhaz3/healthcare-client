@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Plus, Receipt } from "lucide-react";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { Branch, Invoice, Patient } from "@/lib/types";
 import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 import { PageHeader, EmptyState, StatCard } from "@/components/shared/page-bits";
@@ -14,7 +14,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function BillingPage() {
-  const { user } = useAuth();
+  const { user } = useRequireRole("PATIENT", "RECEPTIONIST", "ADMIN");
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [summary, setSummary] = useState<any>(null);
@@ -24,10 +24,13 @@ export default function BillingPage() {
   const [detail, setDetail] = useState<Invoice | null>(null);
   const [tx, setTx] = useState({ type: "PAYMENT", amount: "", paymentMethod: "CASH", notes: "" });
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const isStaff = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
 
   const load = useCallback(() => {
-    api<Invoice[]>("/api/billing/invoices").then(setInvoices).catch(() => setInvoices([]));
+    setError("");
+    api<Invoice[]>("/api/billing/invoices").then(setInvoices)
+      .catch((err) => { setInvoices([]); setError(err instanceof Error ? err.message : "Could not load invoices."); });
     if (isStaff) api<any>("/api/billing/summary").then(setSummary).catch(() => {});
   }, [isStaff]);
   useEffect(load, [load]);
@@ -39,7 +42,8 @@ export default function BillingPage() {
   }, [form.patientQuery, form.patientId]);
 
   async function createInvoice() {
-    if (!form.patientId || !form.totalAmount) return toast.error("Patient and amount are required");
+    if (!form.patientId) return toast.error("Please select a patient first");
+    if (!(Number(form.totalAmount) > 0)) return toast.error("Invoice amount must be greater than ৳0");
     setBusy(true);
     try {
       await api("/api/billing/invoices", { method: "POST", body: JSON.stringify({ patientId: form.patientId, branchId: form.branchId, totalAmount: Number(form.totalAmount) }) });
@@ -52,7 +56,10 @@ export default function BillingPage() {
     catch { setDetail(inv); }
   }
   async function addTransaction() {
-    if (!detail || !tx.amount) return toast.error("Enter an amount");
+    if (!detail) return;
+    if (!(Number(tx.amount) > 0)) return toast.error("Amount must be greater than ৳0");
+    if ((tx.type === "REFUND" || tx.type === "DISCOUNT")
+      && !window.confirm(`Record a ${titleCase(tx.type).toLowerCase()} of ${formatMoney(tx.amount)} for ${detail.patientName ?? "this patient"}? This cannot be edited or deleted.`)) return;
     setBusy(true);
     try {
       const updated = await api<Invoice>(`/api/billing/invoices/${detail.id}/transactions`, {
@@ -73,10 +80,10 @@ export default function BillingPage() {
         action={isStaff ? <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New invoice</Button> : undefined} />
       {isStaff && totals && (
         <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          <StatCard label="Total billed" value={formatMoney(totals.billed ?? totals.totalBilled)} icon={<Receipt className="h-5 w-5" />} />
-          <StatCard label="Collected" value={formatMoney(totals.collected ?? totals.totalCollected)} />
-          <StatCard label="Discounts" value={formatMoney(totals.discount ?? totals.totalDiscount)} />
-          <StatCard label="Due" value={formatMoney(totals.due ?? totals.totalDue)} />
+          <StatCard label="Total billed" value={formatMoney(totals.billedAmount ?? totals.billed ?? totals.totalBilled)} icon={<Receipt className="h-5 w-5" />} />
+          <StatCard label="Collected" value={formatMoney(totals.collectedAmount ?? totals.collected ?? totals.totalCollected)} />
+          <StatCard label="Discounts" value={formatMoney(totals.discountAmount ?? totals.discount ?? totals.totalDiscount)} />
+          <StatCard label="Due" value={formatMoney(totals.dueAmount ?? totals.due ?? totals.totalDue)} />
         </div>
       )}
       {showCreate && isStaff && (
@@ -131,7 +138,8 @@ export default function BillingPage() {
           </CardContent></Card>
       )}
 
-      {invoices === null ? <ListSkeleton /> : invoices.length === 0 ? <EmptyState message="No invoices found." />
+      {invoices === null ? <ListSkeleton /> : error ? <EmptyState message={error} onRetry={() => { setInvoices(null); load(); }} />
+        : invoices.length === 0 ? <EmptyState message="No invoices found." />
         : <div className="space-y-3">{invoices.map((inv) => (
             <Card key={inv.id}><CardContent className="flex flex-wrap items-center justify-between gap-3">
               <div>

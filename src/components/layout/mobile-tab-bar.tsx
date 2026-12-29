@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRight, LogOut, Menu, X, type LucideIcon } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, initialOf } from "@/lib/utils";
 
 export interface TabItem { href: string; label: string; icon: LucideIcon; center?: boolean }
 
@@ -31,7 +31,7 @@ export function MobileTabBar({
 
   return (
     <>
-      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e3eaf4] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgba(23,37,84,.35)] backdrop-blur-md md:hidden">
+      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e3eaf4] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgba(23,37,84,.35)] lg:hidden">
         <div className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${slots.length}, minmax(0,1fr))` }}>
           {slots.map((slot, i) => {
             if (slot === "more") {
@@ -70,15 +70,15 @@ export function MobileTabBar({
       </nav>
 
       {sheet && (
-        <div className="fixed inset-0 z-[60] md:hidden" role="dialog" aria-modal="true" aria-label="More">
-          <button aria-label="Close" onClick={() => setSheet(false)} className="anim-fade absolute inset-0 bg-[#0b1b33]/50 backdrop-blur-[2px]" />
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="More">
+          <button aria-label="Close" onClick={() => setSheet(false)} className="anim-fade absolute inset-0 bg-[#0b1b33]/50" />
           <div className="anim-sheet absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-[26px] bg-white pb-[calc(env(safe-area-inset-bottom)+18px)] shadow-2xl">
             <div className="sticky top-0 bg-white px-5 pb-2 pt-3">
               <div className="mx-auto h-1.5 w-11 rounded-full bg-slate-200" />
               <div className="mt-3 flex items-center justify-between">
                 {userName ? (
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-700 font-[family-name:var(--font-display)] text-base font-extrabold text-white">{userName.charAt(0)}</span>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-700 font-[family-name:var(--font-display)] text-base font-extrabold text-white">{initialOf(userName)}</span>
                     <span className="leading-tight">
                       <span className="block text-[15px] font-bold text-[#0b1b33]">{userName}</span>
                       {userMeta && <span className="block text-xs text-slate-500">{userMeta}</span>}

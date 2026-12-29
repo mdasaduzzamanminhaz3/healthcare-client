@@ -20,7 +20,7 @@ export function StatusBarChart({ data }: { data: StatusData }) {
         <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} interval={0} angle={-18} textAnchor="end" height={48} />
         <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
         <Tooltip />
-        <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={54}>
+        <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={54} isAnimationActive={false}>
           {rows.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
         </Bar>
       </BarChart>
@@ -35,7 +35,7 @@ export function StatusPieChart({ data }: { data: StatusData }) {
     <ResponsiveContainer width="100%" height={240}>
       <PieChart>
         <Pie data={rows} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={2}
-          label={false} labelLine={false}>
+          label={false} labelLine={false} isAnimationActive={false}>
           {rows.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
         </Pie>
         <Tooltip /><Legend wrapperStyle={{fontSize:12}} />

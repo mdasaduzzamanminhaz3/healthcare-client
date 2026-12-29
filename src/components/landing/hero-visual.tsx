@@ -5,19 +5,19 @@ export function HeroVisual() {
   return (
     <div className="relative mx-auto w-full max-w-[560px]" aria-hidden>
       {/* soft blobs + rings */}
-      <div className="anim-drift absolute -left-10 -top-10 h-56 w-56 rounded-full bg-blue-200/50 blur-3xl" />
-      <div className="anim-drift-rev absolute -bottom-12 -right-6 h-64 w-64 rounded-full bg-orange-200/50 blur-3xl" />
-      <div className="ring-expand absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-blue-300/50" />
-      <div className="ring-expand absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-orange-300/40 [animation-delay:1.3s]" />
+      <div className="absolute -left-10 -top-10 h-56 w-56 rounded-full blob-blue" />
+      <div className="absolute -bottom-12 -right-6 h-64 w-64 rounded-full blob-orange" />
+      <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-blue-300/50" />
+      <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-orange-300/40 [animation-delay:1.3s]" />
 
-      <div className="relative rounded-[28px] border border-[#e3eaf4] bg-white/95 p-5 shadow-[0_36px_70px_-32px_rgba(23,37,84,.45)] backdrop-blur sm:p-6">
+      <div className="relative rounded-[28px] border border-[#e3eaf4] bg-white p-5 shadow-[0_36px_70px_-32px_rgba(23,37,84,.45)] sm:p-6">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">Today&apos;s visit</p>
             <p className="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#0b1b33]">Your care journey</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-700">
-            <span className="pulse-dot h-2 w-2 rounded-full bg-orange-500" /> LIVE QUEUE
+            <span className="h-2 w-2 rounded-full bg-orange-500" /> LIVE QUEUE
           </span>
         </div>
 
@@ -34,10 +34,7 @@ export function HeroVisual() {
           <svg viewBox="0 0 520 120" className="w-full" fill="none">
             <path className="route-dash" d="M52 84 C 140 20, 210 108, 262 58 S 420 18, 468 62"
               stroke="#93c5fd" strokeWidth="3" strokeLinecap="round" />
-            <circle r="6" fill="#f97316" stroke="#fff" strokeWidth="2.5">
-              <animateMotion dur="5.5s" repeatCount="indefinite"
-                path="M52 84 C 140 20, 210 108, 262 58 S 420 18, 468 62" />
-            </circle>
+            <circle cx="262" cy="58" r="6" fill="#f97316" stroke="#fff" strokeWidth="2.5" />
           </svg>
           <div className="absolute inset-x-0 top-0 grid grid-cols-4">
             {[
@@ -72,14 +69,14 @@ export function HeroVisual() {
       </div>
 
       {/* floating cards */}
-      <div className="anim-float absolute -left-3 top-16 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-left-12">
+      <div className="absolute -left-3 top-16 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-left-12">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600"><FlaskConical className="h-4.5 w-4.5" /></span>
         <span className="leading-tight">
           <span className="block text-[13px] font-bold text-[#0b1b33]">CBC report ready</span>
           <span className="block text-[11px] font-medium text-slate-500">Pathologist approved</span>
         </span>
       </div>
-      <div className="anim-float-slow absolute -right-2 bottom-20 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-right-10">
+      <div className="absolute -right-2 bottom-20 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-right-10">
         <CheckCircle2 className="h-5 w-5 text-emerald-600" />
         <span className="leading-tight">
           <span className="block text-[13px] font-bold text-[#0b1b33]">Slot confirmed</span>

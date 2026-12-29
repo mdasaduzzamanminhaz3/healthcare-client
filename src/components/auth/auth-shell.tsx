@@ -9,8 +9,8 @@ export function AuthShell({ title, sub, children, footer }: { title: string; sub
       {/* brand panel (desktop) */}
       <aside className="relative hidden overflow-hidden bg-[#172554] lg:block">
         <div className="dot-grid-light absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_75%_70%_at_30%_25%,black,transparent)]" />
-        <div className="anim-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-600/40 blur-3xl" />
-        <div className="anim-drift-rev absolute -bottom-28 -left-16 h-80 w-80 rounded-full bg-orange-500/25 blur-3xl" />
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full blob-blue-deep" />
+        <div className="absolute -bottom-28 -left-16 h-80 w-80 rounded-full blob-orange-deep" />
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo light />
           <div>

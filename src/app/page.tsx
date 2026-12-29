@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight, BellRing, Building2, CalendarCheck, CheckCircle2, ClipboardList, FlaskConical,
@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { Branch, Doctor } from "@/lib/types";
-import { formatMoney } from "@/lib/utils";
+import { formatMoney, initialOf } from "@/lib/utils";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { Reveal } from "@/components/shared/reveal";
@@ -38,29 +38,6 @@ const STEPS = [
   { title: "Get your report", text: "Track the lab, get notified on approval, and pay any due online at the counter." },
 ];
 
-function CountUp({ value }: { value: number }) {
-  const [shown, setShown] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / 1100);
-        setShown(Math.round(value * (1 - Math.pow(1 - p, 3))));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [value]);
-  return <span ref={ref}>{shown}</span>;
-}
 
 function SectionHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
   return (
@@ -90,49 +67,49 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#f7faff] pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="min-h-screen overflow-x-clip bg-[#f7faff] pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
       <SiteHeader />
 
       {/* ---------------- HERO ---------------- */}
       <section className="relative overflow-hidden">
         <div className="dot-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,black,transparent)]" />
-        <div className="anim-drift absolute -top-32 right-[8%] h-80 w-80 rounded-full bg-blue-300/30 blur-3xl" />
-        <div className="anim-drift-rev absolute -left-24 top-40 h-72 w-72 rounded-full bg-orange-200/40 blur-3xl" />
+        <div className="absolute -top-32 right-[8%] h-80 w-80 rounded-full blob-blue" />
+        <div className="absolute -left-24 top-40 h-72 w-72 rounded-full blob-orange" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-16">
           <div>
             <div className="anim-rise inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-blue-800 shadow-sm">
-              <span className="pulse-dot h-2 w-2 rounded-full bg-orange-500" />
+              <span className="h-2 w-2 rounded-full bg-orange-500" />
               Multi-branch care, one Health ID
             </div>
-            <h1 className="anim-rise mt-5 font-[family-name:var(--font-display)] text-[40px] font-extrabold leading-[1.05] tracking-tight text-[#0b1b33] [animation-delay:90ms] sm:text-6xl">
+            <h1 className="anim-rise mt-5 font-[family-name:var(--font-display)] text-[40px] font-extrabold leading-[1.05] tracking-tight text-[#0b1b33] sm:text-6xl">
               Book a doctor.<br />
               Skip the <span className="relative inline-block text-blue-700">waiting room<svg viewBox="0 0 220 12" className="absolute -bottom-1 left-0 w-full" fill="none" aria-hidden><path d="M3 9 C 60 3, 160 3, 217 8" stroke="#f97316" strokeWidth="5" strokeLinecap="round" /></svg></span><br />
               chaos.
             </h1>
-            <p className="anim-rise mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600 [animation-delay:180ms] sm:text-lg">
+            <p className="anim-rise mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600 sm:text-lg">
               Guaranteed appointment slots, a live queue you can follow from home, and lab reports
               approved by a pathologist before they reach you — across every Niramoy branch.
             </p>
-            <div className="anim-rise mt-8 flex flex-wrap items-center gap-3 [animation-delay:270ms]">
+            <div className="anim-rise mt-8 flex flex-wrap items-center gap-3">
               <Link href="/dashboard/book"><Button size="lg" variant="accent"><CalendarCheck className="h-5 w-5" /> Book appointment</Button></Link>
               <Link href="/#doctors"><Button size="lg" variant="outline"><Stethoscope className="h-5 w-5 text-blue-700" /> Find a doctor</Button></Link>
             </div>
-            <ul className="anim-rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-slate-600 [animation-delay:360ms]">
+            <ul className="anim-rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-slate-600">
               {["No double-booking", "Live serial tracking", "Approved reports only"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{t}</li>
               ))}
             </ul>
           </div>
-          <div className="anim-rise [animation-delay:200ms]"><HeroVisual /></div>
+          <div className="anim-rise"><HeroVisual /></div>
         </div>
 
         {/* stats strip */}
-        <div className="relative border-y border-[#e3eaf4] bg-white/80 backdrop-blur">
+        <div className="relative border-y border-[#e3eaf4] bg-white">
           <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-[#e3eaf4] px-4 sm:px-6 lg:grid-cols-4">
             {stats.map((s, i) => (
               <div key={s.label} className={`px-4 py-6 text-center ${i >= 2 ? "border-t border-[#e3eaf4] lg:border-t-0" : ""}`}>
                 <p className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-blue-800 sm:text-4xl">
-                  {s.value === 0 ? "—" : <CountUp value={s.value} />}{s.suffix}
+                  {s.value === 0 ? "—" : s.value}{s.suffix}
                 </p>
                 <p className="mt-1 text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500">{s.label}</p>
               </div>
@@ -148,13 +125,13 @@ export default function HomePage() {
           {SERVICES.map((s, i) => (
             <Reveal key={s.title} delay={i * 90}>
               <article className="card-lift group relative h-full overflow-hidden rounded-[22px] border border-[#e3eaf4] bg-white p-6">
-                <div className={`dot-grid absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-70 transition-transform duration-500 group-hover:scale-125`} />
-                <span className={`relative flex h-13 w-13 items-center justify-center rounded-2xl ${s.tone} p-3 text-white shadow-[0_14px_26px_-12px_rgba(23,37,84,.55)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110`}>
+                <div className={`dot-grid absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-70`} />
+                <span className={`relative flex h-13 w-13 items-center justify-center rounded-2xl ${s.tone} p-3 text-white shadow-[0_14px_26px_-12px_rgba(23,37,84,.55)]`}>
                   <s.icon className="h-6 w-6" />
                 </span>
                 <h3 className="relative mt-5 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#0b1b33]">{s.title}</h3>
                 <p className="relative mt-2 text-sm leading-relaxed text-slate-500">{s.text}</p>
-                <span className={`absolute bottom-0 left-0 h-1 w-0 ${s.tone} transition-all duration-500 group-hover:w-full`} />
+                <span className={`absolute bottom-0 left-0 h-1 w-0 ${s.tone}`} />
               </article>
             </Reveal>
           ))}
@@ -177,7 +154,7 @@ export default function HomePage() {
                 <article className="card-lift group h-full rounded-[22px] border border-[#e3eaf4] bg-white p-6">
                   <div className="flex items-start justify-between">
                     <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-700 font-[family-name:var(--font-display)] text-xl font-extrabold text-white shadow-[0_14px_26px_-12px_rgba(29,78,216,.7)]">
-                      {(d.fullName ?? "D").replace(/^Dr\.?\s*/i, "").charAt(0)}
+                      {initialOf((d.fullName ?? "").replace(/^Dr\.?\s*/i, ""))}
                       <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
                     </span>
                     {d.consultationFee && (
@@ -187,7 +164,7 @@ export default function HomePage() {
                   <h3 className="mt-4 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#0b1b33]">{d.fullName}</h3>
                   <p className="mt-0.5 text-sm font-semibold text-blue-700">{d.specialization ?? "General physician"}</p>
                   {d.branchName && <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-slate-500"><MapPin className="h-4 w-4 text-orange-500" />{d.branchName}</p>}
-                  <Link href="/dashboard/book" className="mt-5 block">
+                  <Link href={`/dashboard/book?doctorId=${d.id}`} className="mt-5 block">
                     <Button className="w-full" variant="soft">Book a slot <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button>
                   </Link>
                 </article>
@@ -206,12 +183,9 @@ export default function HomePage() {
         <div className="relative mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
           <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="absolute left-0 top-7 hidden h-14 w-full lg:block" fill="none" aria-hidden>
             <path className="route-dash" d="M60 42 C 300 4, 480 56, 620 30 S 1020 8, 1140 36" stroke="#93c5fd" strokeWidth="3" strokeLinecap="round" />
-            <circle r="5.5" fill="#f97316" stroke="#fff" strokeWidth="2.5">
-              <animateMotion dur="6s" repeatCount="indefinite" path="M60 42 C 300 4, 480 56, 620 30 S 1020 8, 1140 36" />
-            </circle>
           </svg>
           {STEPS.map((s, i) => (
-            <Reveal key={s.title} delay={i * 140} className="relative">
+            <Reveal key={s.title} delay={i * 60} className="relative">
               <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
                 <span className={`relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl font-[family-name:var(--font-display)] text-lg font-extrabold text-white ring-8 ring-[#f7faff] ${i === 1 ? "bg-orange-500" : "bg-blue-700"} shadow-[0_16px_30px_-14px_rgba(23,37,84,.6)]`}>
                   {i + 1}
@@ -241,8 +215,8 @@ export default function HomePage() {
       {/* ---------------- BRANCHES + CTA ---------------- */}
       <section id="branches" className="relative scroll-mt-24 overflow-hidden bg-[#172554] py-16 lg:py-24">
         <div className="dot-grid-light absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_70%_80%_at_50%_20%,black,transparent)]" />
-        <div className="anim-drift absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-600/40 blur-3xl" />
-        <div className="anim-drift-rev absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-orange-500/25 blur-3xl" />
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full blob-blue-deep" />
+        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full blob-orange-deep" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
           <Reveal className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-100">
@@ -255,7 +229,7 @@ export default function HomePage() {
             {branches === null && Array.from({ length: 2 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-[22px] opacity-30" />)}
             {branches?.map((b, i) => (
               <Reveal key={b.id} delay={i * 100}>
-                <article className="group h-full rounded-[22px] border border-white/15 bg-white/[0.07] p-6 backdrop-blur-sm transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-white/[0.12]">
+                <article className="group h-full rounded-[22px] border border-white/15 bg-white/[0.07] p-6 transition-[transform,background-color] duration-300 hover:-translate-y-1 hover:bg-white/[0.12]">
                   <div className="flex items-center justify-between">
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500 text-white shadow-[0_14px_26px_-12px_rgba(249,115,22,.8)]"><Building2 className="h-5 w-5" /></span>
                     <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-blue-100">{b.code}</span>
@@ -295,7 +269,7 @@ export default function HomePage() {
               Multi-branch healthcare &amp; diagnostic platform — appointments, live queues, lab reports and billing with one Health ID.
             </p>
             <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-[12px] font-semibold text-blue-200">
-              <span className="pulse-dot h-2 w-2 rounded-full bg-emerald-400" /> All demo data is fictional
+              <span className="h-2 w-2 rounded-full bg-emerald-400" /> All demo data is fictional
             </p>
           </div>
           {[

@@ -4,7 +4,7 @@ import { io, type Socket } from "socket.io-client";
 import { toast } from "sonner";
 import { Megaphone, Radio, Users } from "lucide-react";
 import { api, API_URL, getAccessToken } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useRequireRole } from "@/components/layout/dashboard-shell";
 import type { Doctor, QueueState } from "@/lib/types";
 import { PageHeader, StatCard, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,13 +12,13 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 import { ListSkeleton } from "@/components/ui/skeleton";
-import { cn, formatTime } from "@/lib/utils";
+import { cn, formatTime, localDateString } from "@/lib/utils";
 
 export default function QueuePage() {
-  const { user } = useAuth();
+  const { user } = useRequireRole("PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN");
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [doctorId, setDoctorId] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(localDateString());
   const [queue, setQueue] = useState<QueueState | null>(null);
   const [live, setLive] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,7 +58,8 @@ export default function QueuePage() {
     } catch (err) { toast.error(err instanceof Error ? err.message : "No patient waiting"); }
     finally { setBusy(false); }
   }
-  async function setStatus(entryId: string, status: string) {
+  async function setStatus(entryId: string, status: string, patientName?: string) {
+    if (status === "SKIPPED" && !window.confirm(`Skip ${patientName ?? "this patient"} in the queue? They can be restored afterwards.`)) return;
     try { await api(`/api/queue/${entryId}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); load(); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Status update failed"); }
   }
@@ -102,7 +103,7 @@ export default function QueuePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={e.status} />
-                  {canManage && e.status === "WAITING" && <Button size="sm" variant="outline" onClick={() => setStatus(e.id, "SKIPPED")}>Skip</Button>}
+                  {canManage && e.status === "WAITING" && <Button size="sm" variant="outline" onClick={() => setStatus(e.id, "SKIPPED", e.patientName)}>Skip</Button>}
                   {canManage && e.status === "SKIPPED" && <Button size="sm" variant="outline" onClick={() => setStatus(e.id, "WAITING")}>Restore</Button>}
                   {canManage && ["CALLED", "IN_CONSULTATION"].includes(e.status) && <Button size="sm" variant="soft" onClick={() => setStatus(e.id, "DONE")}>Done</Button>}
                 </div>

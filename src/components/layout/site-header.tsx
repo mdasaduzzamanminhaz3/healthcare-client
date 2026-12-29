@@ -7,7 +7,7 @@ import {
   LogIn, LogOut, Receipt, Stethoscope, UserPlus,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { cn, titleCase } from "@/lib/utils";
+import { cn, initialOf, titleCase } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";
 import { MobileTabBar, type TabItem } from "./mobile-tab-bar";
@@ -63,7 +63,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#e3eaf4]/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#e3eaf4]/80 bg-white">
         <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <Logo />
           <nav className="hidden items-center gap-1 text-sm font-semibold text-slate-600 lg:flex">
@@ -76,14 +76,14 @@ export function SiteHeader() {
               <div className="relative" ref={menuRef}>
                 <button onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
                   className="flex items-center gap-2.5 rounded-full border border-[#e3eaf4] bg-white py-1.5 pl-1.5 pr-3 transition-shadow hover:shadow-[0_8px_20px_-10px_rgba(23,37,84,.35)]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white">{(user.name ?? user.email).charAt(0)}</span>
-                  <span className="hidden max-w-[130px] truncate text-sm font-bold text-[#0b1b33] sm:block">{user.name}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white">{initialOf(user.name, user.email)}</span>
+                  <span className="hidden max-w-[130px] truncate text-sm font-bold text-[#0b1b33] sm:block">{user.name || user.email}</span>
                   <ChevronDown className={cn("h-4 w-4 text-slate-400 transition-transform duration-200", open && "rotate-180")} />
                 </button>
                 {open && (
                   <div role="menu" className="anim-fade absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden rounded-2xl border border-[#e3eaf4] bg-white shadow-[0_24px_48px_-20px_rgba(23,37,84,.4)]">
                     <div className="border-b border-slate-100 bg-blue-50/60 px-4 py-3.5">
-                      <p className="truncate text-sm font-bold text-[#0b1b33]">{user.name}</p>
+                      <p className="truncate text-sm font-bold text-[#0b1b33]">{user.name || user.email}</p>
                       <p className="truncate text-xs font-normal text-slate-500">{user.email}</p>
                       <span className="mt-2 inline-flex rounded-full bg-blue-700 px-2 py-0.5 text-[11px] font-bold text-white">{titleCase(user.role)}</span>
                     </div>
