@@ -5,7 +5,7 @@ import { Plus, Receipt } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Branch, Invoice, Patient } from "@/lib/types";
-import { formatDate, formatMoney } from "@/lib/utils";
+import { formatDate, formatMoney, titleCase } from "@/lib/utils";
 import { PageHeader, EmptyState, StatCard } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -58,7 +58,7 @@ export default function BillingPage() {
       const updated = await api<Invoice>(`/api/billing/invoices/${detail.id}/transactions`, {
         method: "POST", body: JSON.stringify({ type: tx.type, amount: Number(tx.amount), paymentMethod: tx.paymentMethod, notes: tx.notes || undefined }),
       });
-      toast.success(`${tx.type} of ${formatMoney(tx.amount)} recorded`);
+      toast.success(`${titleCase(tx.type)} of ${formatMoney(tx.amount)} recorded`);
       setTx({ ...tx, amount: "", notes: "" });
       setDetail(updated?.transactions ? updated : await api<Invoice>(`/api/billing/invoices/${detail.id}`));
       load();
@@ -110,7 +110,7 @@ export default function BillingPage() {
               {(detail.transactions ?? []).map((t) => (
                 <li key={t.id} className="flex items-center justify-between py-2.5 text-sm">
                   <span><StatusBadge status={t.type === "PAYMENT" ? "PAID" : t.type === "DISCOUNT" ? "PARTIAL" : "REFUNDED"} />
-                    <span className="ml-2 text-slate-600">{t.type} · {t.paymentMethod ?? ""} · {formatDate(t.createdAt)}{t.notes ? ` · ${t.notes}` : ""}</span></span>
+                    <span className="ml-2 text-slate-600">{titleCase(t.type)}{t.paymentMethod ? ` · ${t.paymentMethod === "BKASH" ? "bKash" : titleCase(t.paymentMethod)}` : ""} · {formatDate(t.createdAt)}{t.notes ? ` · ${t.notes}` : ""}</span></span>
                   <span className="font-semibold">{formatMoney(t.amount)}</span>
                 </li>))}
               {(detail.transactions ?? []).length === 0 && <li className="py-3 text-sm text-slate-400">No transactions yet.</li>}

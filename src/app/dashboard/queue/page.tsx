@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 import { ListSkeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
+import { cn, formatTime } from "@/lib/utils";
 
 export default function QueuePage() {
   const { user } = useAuth();
@@ -98,7 +98,7 @@ export default function QueuePage() {
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 font-bold text-slate-800">{e.serialNumber}</span>
                   <div><p className="text-sm font-medium text-slate-900">{e.patientName ?? "Patient"}</p>
-                  <p className="text-xs text-slate-500">{e.healthId ?? ""}{e.slotTime ? ` · slot ${e.slotTime}` : ""}</p></div>
+                  <p className="text-xs text-slate-500">{e.healthId ?? ""}{e.slotTime ? ` · slot ${formatTime(e.slotTime)}` : ""}</p></div>
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={e.status} />

@@ -5,7 +5,7 @@ import { CheckCircle2, FileText, FlaskConical, Plus } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Branch, LabOrder, Patient } from "@/lib/types";
-import { formatDate, formatMoney } from "@/lib/utils";
+import { formatDate, formatDateTime, formatMoney, humanizeKey, titleCase } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ export default function LabPage() {
   }
   async function advance(order: LabOrder) {
     const next = NEXT[order.status]; if (!next) return;
-    try { await api(`/api/lab/orders/${order.id}/status`, { method: "PATCH", body: JSON.stringify({ status: next.status }) }); toast.success(`Order moved to ${next.status.replaceAll("_", " ")}`); load(); }
+    try { await api(`/api/lab/orders/${order.id}/status`, { method: "PATCH", body: JSON.stringify({ status: next.status }) }); toast.success(`Order moved to ${titleCase(next.status)}`); load(); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Status update failed"); }
   }
   async function submitReport() {
@@ -80,7 +80,7 @@ export default function LabPage() {
     catch (err) { toast.error(err instanceof Error ? err.message : "Approve failed"); }
   }
   async function view(order: LabOrder) {
-    try { setViewReport(await api<any>(`/api/lab/orders/${order.id}/report`)); }
+    try { const data = await api<any>(`/api/lab/orders/${order.id}/report`); setViewReport({ ...data, order: { ...order, ...data.order, patientName: order.patientName, healthId: order.healthId, branchName: order.branchName } }); }
     catch (err) { toast.error(err instanceof Error ? err.message : "Report is not available yet"); }
   }
 
@@ -90,7 +90,7 @@ export default function LabPage() {
         action={<div className="flex gap-2">
           <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="w-44">
             <option value="">All statuses</option>
-            {["ORDERED", "SAMPLE_COLLECTED", "IN_LAB_PROCESSING", "PENDING_APPROVAL", "APPROVED", "DELIVERED"].map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+            {["ORDERED", "SAMPLE_COLLECTED", "IN_LAB_PROCESSING", "PENDING_APPROVAL", "APPROVED", "DELIVERED"].map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}
           </Select>
           {isStaff && <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New order</Button>}
         </div>} />
@@ -126,13 +126,55 @@ export default function LabPage() {
           </CardContent></Card>
       )}
 
-      {viewReport && (
-        <Card className="mb-5 border-blue-200"><CardHeader><CardTitle>Report — {viewReport.order?.testName ?? viewReport.testName ?? ""}</CardTitle></CardHeader>
-          <CardContent>
-            <pre className="overflow-x-auto rounded-lg bg-slate-50 p-4 text-sm text-slate-800">{JSON.stringify(viewReport.latestReport ?? viewReport.report ?? viewReport, null, 2)}</pre>
-            <Button className="mt-3" variant="outline" onClick={() => setViewReport(null)}>Close</Button>
-          </CardContent></Card>
-      )}
+      {viewReport && (() => {
+        const order = viewReport.order ?? {};
+        const report = viewReport.latestReport ?? viewReport.report ?? {};
+        const result = report.resultData ?? {};
+        const rows: [string, string][] = typeof result === "object" && result !== null
+          ? Object.entries(result).map(([k, v]) => [humanizeKey(k), typeof v === "object" ? Object.entries(v as object).map(([k2, v2]) => `${humanizeKey(k2)}: ${v2}`).join(", ") : String(v)])
+          : [["Result", String(result)]];
+        return (
+        <Card className="mb-5 overflow-hidden border-blue-200">
+          <CardHeader className="bg-blue-700 text-white">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <CardTitle className="text-white">{order.testName ?? "Lab report"}</CardTitle>
+                <p className="mt-1 text-sm text-blue-100">{order.trackingId ?? ""}{order.branchName ? ` · ${order.branchName}` : ""}</p>
+              </div>
+              <StatusBadge status={order.status} />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-5">
+            <div className="grid gap-3 text-sm sm:grid-cols-3">
+              <p><span className="block text-xs uppercase tracking-wide text-slate-400">Patient</span><span className="font-semibold text-slate-900">{order.patientName ?? "—"}{order.healthId ? ` (${order.healthId})` : ""}</span></p>
+              <p><span className="block text-xs uppercase tracking-wide text-slate-400">Ordered</span><span className="font-semibold text-slate-900">{formatDate(order.createdAt)}</span></p>
+              <p><span className="block text-xs uppercase tracking-wide text-slate-400">Price</span><span className="font-semibold text-slate-900">{formatMoney(order.price)}</span></p>
+            </div>
+            <div>
+              <h4 className="mb-2 text-sm font-semibold text-slate-900">Test results</h4>
+              {rows.length === 0 ? <p className="text-sm text-slate-500">No result values recorded yet.</p> :
+              <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {rows.map(([label, value]) => (
+                  <div key={label} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                    <dt className="text-slate-500">{label}</dt>
+                    <dd className="text-right font-bold text-slate-900">{value}</dd>
+                  </div>))}
+              </dl>}
+            </div>
+            {report.summaryNotes && (
+              <div className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-slate-700">
+                <span className="font-semibold text-blue-900">Doctor&apos;s note: </span>{report.summaryNotes}
+              </div>)}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              {report.approvedAt
+                ? <span className="inline-flex items-center gap-1 font-medium text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Approved on {formatDateTime(report.approvedAt)}</span>
+                : <span>Waiting for pathologist approval</span>}
+              {report.version > 1 && <span className="rounded-md bg-amber-50 px-2 py-0.5 font-medium text-amber-800">Corrected report · Version {report.version}{report.revisionReason ? ` — ${report.revisionReason}` : ""}</span>}
+              {report.version === 1 && <span>Version 1</span>}
+            </div>
+            <Button variant="outline" onClick={() => setViewReport(null)}>Close</Button>
+          </CardContent></Card>);
+      })()}
 
       {orders === null ? <ListSkeleton /> : orders.length === 0 ? <EmptyState message="No lab orders found." />
         : <div className="space-y-3">{orders.map((o) => (

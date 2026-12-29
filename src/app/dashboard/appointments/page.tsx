@@ -10,6 +10,7 @@ import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { AppointmentCard } from "@/components/appointments/appointment-card";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/input";
+import { titleCase } from "@/lib/utils";
 import { ListSkeleton } from "@/components/ui/skeleton";
 
 export default function AppointmentsPage() {
@@ -41,7 +42,7 @@ export default function AppointmentsPage() {
         action={<div className="flex gap-2">
           <Select value={status} onChange={(e) => setStatus(e.target.value)} className="w-40">
             <option value="">All statuses</option>
-            {["CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => <option key={s} value={s}>{s.replaceAll("_", " ")}</option>)}
+            {["CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}
           </Select>
           {user && ["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role) &&
             <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book</Button></Link>}

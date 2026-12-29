@@ -1,7 +1,7 @@
 "use client";
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import type { Appointment } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ export function AppointmentCard({ appointment, onCancel, onCheckIn, busy }: {
           {a.healthId && <p className="text-xs font-medium text-blue-700">{a.healthId}</p>}
           <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-slate-500">
             <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{formatDate(a.appointmentDate)}</span>
-            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{a.slotTime}</span>
+            <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{formatTime(a.slotTime)}</span>
             <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{a.branchName}</span>
           </p>
         </div>

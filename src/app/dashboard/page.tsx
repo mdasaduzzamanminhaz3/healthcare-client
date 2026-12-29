@@ -5,7 +5,7 @@ import { Bell, CalendarCheck, CalendarPlus, FlaskConical, Receipt, Users } from 
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Appointment, Invoice, LabOrder } from "@/lib/types";
-import { formatDate, titleCase } from "@/lib/utils";
+import { formatDate, titleCase, formatTime } from "@/lib/utils";
 import { PageHeader, StatCard, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -69,7 +69,7 @@ export default function OverviewPage() {
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div>
                     <p className="text-sm font-medium text-slate-900">{a.doctorName ?? a.patientName ?? "Appointment"} · Serial #{a.serialNumber}</p>
-                    <p className="text-xs text-slate-500">{formatDate(a.appointmentDate)} at {a.slotTime} · {a.branchName}</p>
+                    <p className="text-xs text-slate-500">{formatDate(a.appointmentDate)} at {formatTime(a.slotTime)} · {a.branchName}</p>
                   </div>
                   <StatusBadge status={a.status} />
                 </li>))}</ul>}

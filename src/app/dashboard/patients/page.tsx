@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { Patient } from "@/lib/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ export default function PatientsPage() {
           <CardContent className="grid gap-5 md:grid-cols-3">
             <div><h4 className="mb-2 text-sm font-semibold">Appointments ({history.appointments?.length ?? 0})</h4>
               <ul className="space-y-2 text-sm">{(history.appointments ?? []).slice(0, 5).map((a: any) => (
-                <li key={a.id} className="flex items-center justify-between gap-2"><span>{formatDate(a.appointmentDate)} {a.slotTime}</span><StatusBadge status={a.status} /></li>))}</ul></div>
+                <li key={a.id} className="flex items-center justify-between gap-2"><span>{formatDate(a.appointmentDate)} · {formatTime(a.slotTime)}</span><StatusBadge status={a.status} /></li>))}</ul></div>
             <div><h4 className="mb-2 text-sm font-semibold">Lab orders ({history.labOrders?.length ?? 0})</h4>
               <ul className="space-y-2 text-sm">{(history.labOrders ?? []).slice(0, 5).map((l: any) => (
                 <li key={l.id} className="flex items-center justify-between gap-2"><span>{l.testName}</span><StatusBadge status={l.status} /></li>))}</ul></div>

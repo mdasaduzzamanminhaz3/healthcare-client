@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import type { Doctor, Patient, Slot } from "@/lib/types";
-import { formatMoney, cn } from "@/lib/utils";
+import { formatMoney, cn, formatTime } from "@/lib/utils";
 import { PageHeader, EmptyState } from "@/components/shared/page-bits";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -137,7 +137,7 @@ function BookForm() {
                       slotTime === s.slotTime ? "border-blue-700 bg-blue-700 text-white"
                         : s.available ? "border-slate-200 bg-white text-slate-700 hover:border-blue-400"
                         : "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-300 line-through")}>
-                    {s.slotTime}
+                    {formatTime(s.slotTime)}
                   </button>
                 ))}
               </div>}
@@ -149,7 +149,7 @@ function BookForm() {
             </div>
           )}
           <Button className="mt-5 w-full" size="lg" disabled={busy || !slotTime} onClick={book}>
-            {busy ? "Booking…" : slotTime ? `Confirm booking at ${slotTime}` : "Select a slot"}
+            {busy ? "Booking…" : slotTime ? `Confirm booking at ${formatTime(slotTime)}` : "Select a slot"}
           </Button>
         </CardContent></Card>
       </div>
