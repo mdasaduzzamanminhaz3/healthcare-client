@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Bell, CalendarCheck, CalendarPlus, FlaskConical, Receipt, Users } from "lucide-react";
 import { api } from "@/lib/api";
@@ -57,7 +57,7 @@ export default function OverviewPage() {
         description={`${titleCase(user.role)} dashboard · ${formatDate(localDateString())}`}
         action={["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
           ? <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book appointment</Button></Link> : undefined} />
-      <div className="grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4">
+      <div className="stagger grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Upcoming appointments" value={appointments === null ? "…" : upcoming.length} icon={<CalendarCheck className="h-5 w-5" />} />
         <StatCard tone="orange" label="Lab orders" value={lab.length} hint={`${lab.filter((l) => l.status === "PENDING_APPROVAL").length} pending approval`} icon={<FlaskConical className="h-5 w-5" />} />
         {["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
@@ -70,7 +70,7 @@ export default function OverviewPage() {
         <StatCard tone="orange" label="Unread notifications" value={unread} icon={<Bell className="h-5 w-5" />} />
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+      <div className="stagger mt-5 grid gap-4 lg:grid-cols-2">
         <Card><CardHeader><CardTitle>Appointments by status</CardTitle></CardHeader>
           <CardContent><StatusBarChart data={analytics?.appointmentsByStatus ?? countBy(appointments ?? [])} /></CardContent></Card>
         <Card><CardHeader><CardTitle>Lab orders by status</CardTitle></CardHeader>
@@ -83,8 +83,8 @@ export default function OverviewPage() {
             ? <EmptyState message={error} onRetry={() => { setAppointments(null); load(); }} />
             : upcoming.length === 0
             ? <EmptyState message="No upcoming appointments." />
-            : <ul className="divide-y divide-slate-100">{upcoming.slice(0, 6).map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+            : <ul className="divide-y divide-slate-100">{upcoming.slice(0, 6).map((a, i) => (
+                <li key={a.id} className="anim-rise flex flex-wrap items-center justify-between gap-2 py-3" style={{ "--d": `${i * 60}ms` } as CSSProperties}>
                   <div>
                     <p className="text-sm font-medium text-slate-900">{(user.role === "PATIENT" ? a.doctorName : a.patientName) ?? a.doctorName ?? a.patientName ?? "Appointment"} · Serial #{a.serialNumber}</p>
                     <p className="text-xs text-slate-500">{formatDate(a.appointmentDate)} at {formatTime(a.slotTime)} · {a.branchName}</p>

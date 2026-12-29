@@ -14,14 +14,14 @@ export function AuthShell({ title, sub, children, footer }: { title: string; sub
         <div className="relative flex h-full flex-col justify-between p-12">
           <Logo light />
           <div>
-            <h2 className="max-w-md font-[family-name:var(--font-display)] text-[42px] font-extrabold leading-[1.08] tracking-tight text-white">
+            <h2 className="anim-rise max-w-md font-[family-name:var(--font-display)] text-[42px] font-extrabold leading-[1.08] tracking-tight text-white">
               Your health, one calm dashboard.
             </h2>
             <svg viewBox="0 0 520 64" className="mt-7 w-full max-w-md" fill="none" aria-hidden>
               <path d="M0 32 H90 L108 14 L126 50 L142 32 H230 L248 8 L268 56 L284 32 H380 L398 16 L414 48 L428 32 H520" stroke="rgba(255,255,255,.18)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               <path className="ecg-line" d="M0 32 H90 L108 14 L126 50 L142 32 H230 L248 8 L268 56 L284 32 H380 L398 16 L414 48 L428 32 H520" stroke="#fb923c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <ul className="mt-8 space-y-4 text-[15px] font-medium text-blue-100">
+            <ul className="stagger mt-8 space-y-4 text-[15px] font-medium text-blue-100">
               {[
                 { icon: CalendarCheck, text: "Guaranteed slots with serial numbers — no double-booking" },
                 { icon: FlaskConical, text: "Lab reports approved by a pathologist before you see them" },

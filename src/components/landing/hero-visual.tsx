@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { CalendarCheck, CheckCircle2, FileCheck2, FlaskConical, Stethoscope, Ticket } from "lucide-react";
 
 /** Animated patient-journey visual: Book -> Serial -> Doctor -> Lab report. Pure SVG/CSS. */
@@ -17,7 +18,7 @@ export function HeroVisual() {
             <p className="font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#0b1b33]">Your care journey</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-700">
-            <span className="h-2 w-2 rounded-full bg-orange-500" /> LIVE QUEUE
+            <span className="live-dot h-2 w-2 rounded-full bg-orange-500" /> LIVE QUEUE
           </span>
         </div>
 
@@ -42,9 +43,9 @@ export function HeroVisual() {
               { icon: Ticket, label: "Serial 07", sub: "3 ahead", tone: "bg-orange-500", y: "translate-y-1" },
               { icon: Stethoscope, label: "Doctor", sub: "Room 204", tone: "bg-blue-700", y: "translate-y-8" },
               { icon: FileCheck2, label: "Report", sub: "Approved", tone: "bg-emerald-600", y: "translate-y-2" },
-            ].map((s) => (
+            ].map((s, i) => (
               <div key={s.label} className={`flex flex-col items-center text-center ${s.y}`}>
-                <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${s.tone} text-white shadow-[0_12px_22px_-10px_rgba(23,37,84,.6)] ring-4 ring-white`}>
+                <span className={`anim-pop flex h-11 w-11 items-center justify-center rounded-2xl ${s.tone} text-white shadow-[0_12px_22px_-10px_rgba(23,37,84,.6)] ring-4 ring-white`} style={{ "--d": `${300 + i * 110}ms` } as CSSProperties}>
                   <s.icon className="h-5 w-5" />
                 </span>
                 <span className="mt-2 text-[12px] font-bold leading-none text-[#0b1b33]">{s.label}</span>
@@ -54,7 +55,7 @@ export function HeroVisual() {
           </div>
         </div>
 
-        <div className="mt-16 grid grid-cols-3 gap-2.5 border-t border-dashed border-slate-200 pt-4 text-center">
+        <div className="stagger mt-16 grid grid-cols-3 gap-2.5 border-t border-dashed border-slate-200 pt-4 text-center">
           {[
             { v: "07", l: "Your serial" },
             { v: "3", l: "Patients ahead" },
@@ -69,14 +70,14 @@ export function HeroVisual() {
       </div>
 
       {/* floating cards */}
-      <div className="absolute -left-3 top-16 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-left-12">
+      <div className="anim-pop [--d:650ms] absolute -left-3 top-16 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-left-12">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600"><FlaskConical className="h-4.5 w-4.5" /></span>
         <span className="leading-tight">
           <span className="block text-[13px] font-bold text-[#0b1b33]">CBC report ready</span>
           <span className="block text-[11px] font-medium text-slate-500">Pathologist approved</span>
         </span>
       </div>
-      <div className="absolute -right-2 bottom-20 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-right-10">
+      <div className="anim-pop [--d:800ms] absolute -right-2 bottom-20 hidden items-center gap-2.5 rounded-2xl border border-[#e3eaf4] bg-white px-3.5 py-3 shadow-[0_20px_40px_-20px_rgba(23,37,84,.45)] sm:flex lg:-right-10">
         <CheckCircle2 className="h-5 w-5 text-emerald-600" />
         <span className="leading-tight">
           <span className="block text-[13px] font-bold text-[#0b1b33]">Slot confirmed</span>

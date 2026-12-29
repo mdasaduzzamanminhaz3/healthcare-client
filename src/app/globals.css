@@ -56,10 +56,35 @@ body {
   50% { opacity: .55; }
 }
 
-.anim-rise { animation: rise-in .4s cubic-bezier(.22,.8,.32,1) both; }
-.anim-fade { animation: fade-in .35s ease both; }
+.anim-rise { animation: rise-in .45s cubic-bezier(.22,.8,.32,1) both; animation-delay: var(--d, 0ms); }
+.anim-fade { animation: fade-in .35s ease both; animation-delay: var(--d, 0ms); }
 .anim-sheet { animation: sheet-up .34s cubic-bezier(.22,.8,.32,1) both; }
 .route-dash { stroke-dasharray: 7 7; }
+
+/* tasteful one-time entrances — transform/opacity only, short + small */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.anim-pop { animation: pop-in .45s cubic-bezier(.22,.8,.32,1) both; animation-delay: var(--d, 0ms); }
+@keyframes draw-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.anim-draw { transform-origin: left center; animation: draw-x .55s cubic-bezier(.22,.8,.32,1) .35s both; }
+@keyframes indicator-in { from { transform: translateY(-50%) scaleY(0); } to { transform: translateY(-50%) scaleY(1); } }
+.anim-indicator { animation: indicator-in .3s cubic-bezier(.22,.8,.32,1) both; }
+
+/* staggered children entrance (one-time) */
+.stagger > * { animation: rise-in .45s cubic-bezier(.22,.8,.32,1) both; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(6) { animation-delay: 350ms; }
+.stagger > *:nth-child(7) { animation-delay: 420ms; }
+.stagger > *:nth-child(8) { animation-delay: 490ms; }
+
+/* the only infinite decorative motion: a tiny LIVE dot, opacity only */
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.live-dot { animation: live-pulse 1.8s ease-in-out infinite; }
 
 
 /* scroll reveal (IntersectionObserver adds .is-visible) */

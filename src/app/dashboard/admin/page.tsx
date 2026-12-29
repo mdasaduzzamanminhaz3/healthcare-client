@@ -21,9 +21,9 @@ export default function AdminPage() {
   return (
     <div>
       <PageHeader title="Admin analytics" description="Operations across all branches, with a full audit trail." />
-      {!data ? <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div> : (
+      {!data ? <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28" />)}</div> : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Total patients" value={data.totalPatients ?? "—"} icon={<Users className="h-5 w-5" />} />
             <StatCard label="Appointments today" value={data.appointmentsToday ?? "—"} hint={`${data.totalAppointments ?? 0} total`} icon={<CalendarCheck className="h-5 w-5" />} />
             <StatCard label="Lab pending approval" value={data.labReportsPendingApproval ?? data.pendingApproval ?? "—"} hint={`${data.totalLabOrders ?? 0} lab orders`} icon={<FlaskConical className="h-5 w-5" />} />

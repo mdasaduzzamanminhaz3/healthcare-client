@@ -76,36 +76,36 @@ export default function HomePage() {
         <div className="absolute -top-32 right-[8%] h-80 w-80 rounded-full blob-blue" />
         <div className="absolute -left-24 top-40 h-72 w-72 rounded-full blob-orange" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-16">
-          <div>
-            <div className="anim-rise inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-blue-800 shadow-sm">
+          <div className="stagger">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3.5 py-1.5 text-[12px] font-bold text-blue-800 shadow-sm">
               <span className="h-2 w-2 rounded-full bg-orange-500" />
               Multi-branch care, one Health ID
             </div>
-            <h1 className="anim-rise mt-5 font-[family-name:var(--font-display)] text-[40px] font-extrabold leading-[1.05] tracking-tight text-[#0b1b33] sm:text-6xl">
+            <h1 className="mt-5 font-[family-name:var(--font-display)] text-[40px] font-extrabold leading-[1.05] tracking-tight text-[#0b1b33] sm:text-6xl">
               Book a doctor.<br />
-              Skip the <span className="relative inline-block text-blue-700">waiting room<svg viewBox="0 0 220 12" className="absolute -bottom-1 left-0 w-full" fill="none" aria-hidden><path d="M3 9 C 60 3, 160 3, 217 8" stroke="#f97316" strokeWidth="5" strokeLinecap="round" /></svg></span><br />
+              Skip the <span className="relative inline-block text-blue-700">waiting room<svg viewBox="0 0 220 12" className="anim-draw absolute -bottom-1 left-0 w-full" fill="none" aria-hidden><path d="M3 9 C 60 3, 160 3, 217 8" stroke="#f97316" strokeWidth="5" strokeLinecap="round" /></svg></span><br />
               chaos.
             </h1>
-            <p className="anim-rise mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600 sm:text-lg">
+            <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-slate-600 sm:text-lg">
               Guaranteed appointment slots, a live queue you can follow from home, and lab reports
               approved by a pathologist before they reach you — across every Niramoy branch.
             </p>
-            <div className="anim-rise mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/dashboard/book"><Button size="lg" variant="accent"><CalendarCheck className="h-5 w-5" /> Book appointment</Button></Link>
               <Link href="/#doctors"><Button size="lg" variant="outline"><Stethoscope className="h-5 w-5 text-blue-700" /> Find a doctor</Button></Link>
             </div>
-            <ul className="anim-rise mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-slate-600">
+            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-slate-600">
               {["No double-booking", "Live serial tracking", "Approved reports only"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-600" />{t}</li>
               ))}
             </ul>
           </div>
-          <div className="anim-rise"><HeroVisual /></div>
+          <div className="anim-pop [--d:180ms]"><HeroVisual /></div>
         </div>
 
         {/* stats strip */}
         <div className="relative border-y border-[#e3eaf4] bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-[#e3eaf4] px-4 sm:px-6 lg:grid-cols-4">
+          <div className="stagger mx-auto grid max-w-7xl grid-cols-2 divide-x divide-[#e3eaf4] px-4 sm:px-6 lg:grid-cols-4">
             {stats.map((s, i) => (
               <div key={s.label} className={`px-4 py-6 text-center ${i >= 2 ? "border-t border-[#e3eaf4] lg:border-t-0" : ""}`}>
                 <p className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-blue-800 sm:text-4xl">
@@ -127,7 +127,7 @@ export default function HomePage() {
               <article className="card-lift group relative h-full overflow-hidden rounded-[22px] border border-[#e3eaf4] bg-white p-6">
                 <div className={`dot-grid absolute -right-6 -top-6 h-24 w-24 rounded-full opacity-70`} />
                 <span className={`relative flex h-13 w-13 items-center justify-center rounded-2xl ${s.tone} p-3 text-white shadow-[0_14px_26px_-12px_rgba(23,37,84,.55)]`}>
-                  <s.icon className="h-6 w-6" />
+                  <s.icon className="h-6 w-6 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
                 </span>
                 <h3 className="relative mt-5 font-[family-name:var(--font-display)] text-lg font-extrabold tracking-tight text-[#0b1b33]">{s.title}</h3>
                 <p className="relative mt-2 text-sm leading-relaxed text-slate-500">{s.text}</p>
@@ -201,7 +201,7 @@ export default function HomePage() {
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} delay={(i % 3) * 90}>
               <article className="card-lift flex h-full gap-4 rounded-[22px] border border-[#e3eaf4] bg-white p-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><f.icon className="h-5 w-5" /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition-transform duration-300 group-hover:-translate-y-0.5"><f.icon className="h-5 w-5" /></span>
                 <div>
                   <h3 className="font-[family-name:var(--font-display)] text-[15px] font-extrabold tracking-tight text-[#0b1b33]">{f.title}</h3>
                   <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{f.text}</p>

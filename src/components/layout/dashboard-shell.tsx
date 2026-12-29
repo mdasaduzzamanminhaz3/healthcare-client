@@ -126,19 +126,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="pointer-events-none absolute -left-20 top-40 h-56 w-56 rounded-full blob-blue-deep" />
         <div className="relative border-b border-white/10 px-5 py-5"><Logo href="/" light /></div>
         <p className="relative px-6 pb-2 pt-5 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-blue-300/80">Workspace</p>
-        <nav className="relative flex-1 space-y-1 overflow-y-auto px-3 pb-4">
+        <nav className="stagger relative flex-1 space-y-1 overflow-y-auto px-3 pb-4">
           {items.map((item) => {
             const active = isActive(item.href);
             return (
               <Link key={item.href} href={item.href}
                 className={cn("group relative flex items-center gap-3 rounded-xl px-3.5 py-[11px] text-sm font-semibold transition-[background-color,color,transform] duration-200 active:scale-[.98]",
                   active ? "bg-white text-blue-900 shadow-[0_14px_28px_-14px_rgba(0,0,0,.55)]" : "text-blue-100/85 hover:bg-white/10 hover:text-white")}>
-                {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-orange-500" />}
+                {active && <span className="anim-indicator absolute left-0 top-1/2 h-6 w-1 rounded-r-full bg-orange-500" />}
                 <item.icon className={cn("h-5 w-5 transition-transform duration-200 group-hover:scale-110", active ? "text-blue-700" : "text-blue-300")} />
                 {item.label}
                 {item.href === "/dashboard/queue" && (
                   <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold text-orange-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />LIVE
+                    <span className="live-dot h-1.5 w-1.5 rounded-full bg-orange-400" />LIVE
                   </span>
                 )}
               </Link>
@@ -190,7 +190,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main key={pathname} className="anim-fade mx-auto max-w-6xl px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:ml-[272px] lg:px-8 lg:pb-12 lg:pt-7">
+      <main key={pathname} className="anim-rise mx-auto max-w-6xl px-4 pb-[calc(96px+env(safe-area-inset-bottom))] pt-5 sm:px-6 lg:ml-[272px] lg:px-8 lg:pb-12 lg:pt-7">
         {children}
       </main>
 

@@ -71,7 +71,7 @@ export default function QueuePage() {
       <PageHeader title="Live queue" description="Updates in real time — no refreshing needed."
         action={<span className={cn("flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold",
           live ? "border-blue-200 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-500")}>
-          <Radio className={cn("h-4 w-4", live && "animate-pulse")} />{live ? "LIVE" : "Polling"}</span>} />
+          <Radio className={cn("h-4 w-4", live && "live-dot")} />{live ? "LIVE" : "Polling"}</span>} />
       <Card className="mb-5"><CardContent className="grid gap-3 sm:grid-cols-2">
         <div><Label>Doctor</Label>
           <Select value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
@@ -80,7 +80,7 @@ export default function QueuePage() {
         <div><Label>Date</Label><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
       </CardContent></Card>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <StatCard label="Now serving serial" value={queue?.currentSerial ?? "—"} icon={<Megaphone className="h-5 w-5" />} />
         <StatCard label="Waiting patients" value={queue?.waitingCount ?? 0} icon={<Users className="h-5 w-5" />} />
         <Card><CardContent className="flex h-full items-center">

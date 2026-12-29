@@ -35,7 +35,7 @@ export function StatCard({ label, value, hint, icon, tone = "blue" }: {
           <p className="mt-1.5 font-[family-name:var(--font-display)] text-[26px] sm:text-[30px] font-extrabold leading-none tracking-tight text-[#0b1b33]">{value}</p>
           {hint && <p className="mt-2 text-xs font-semibold text-orange-600">{hint}</p>}
         </div>
-        {icon && <div className={cn("flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl text-white", TONES[tone])}>{icon}</div>}
+        {icon && <div className={cn("flex h-9 w-9 shrink-0 sm:h-11 sm:w-11 items-center justify-center rounded-2xl text-white transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105", TONES[tone])}>{icon}</div>}
       </CardContent>
     </Card>
   );
@@ -43,7 +43,7 @@ export function StatCard({ label, value, hint, icon, tone = "blue" }: {
 
 export function EmptyState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center">
+    <div className="anim-fade flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-12 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-400"><Inbox className="h-7 w-7" /></span>
       <p className="mt-4 max-w-sm text-sm font-medium leading-relaxed text-slate-500">{message}</p>
       {onRetry && (
