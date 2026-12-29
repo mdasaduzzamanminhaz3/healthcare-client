@@ -139,7 +139,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="relative border-t border-white/10 p-4">
           <div className="flex items-center gap-3 rounded-2xl bg-white/[0.07] p-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 font-[family-name:var(--font-display)] text-sm font-extrabold text-white">{user.name.charAt(0)}</span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-500 font-[family-name:var(--font-display)] text-sm font-extrabold text-white">{(user.name ?? user.email).charAt(0)}</span>
             <div className="min-w-0 flex-1 leading-tight">
               <p className="truncate text-sm font-bold text-white">{user.name}</p>
               <p className="mt-0.5 flex items-center gap-1 text-[11.5px] font-medium text-blue-200"><ShieldCheck className="h-3.5 w-3.5 text-orange-400" />{titleCase(user.role)}</p>
@@ -158,7 +158,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <Bell className="h-5 w-5" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
             </Link>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white" aria-label={user.name}>{user.name.charAt(0)}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white" aria-label={user.name}>{(user.name ?? user.email).charAt(0)}</span>
           </div>
         </div>
       </header>

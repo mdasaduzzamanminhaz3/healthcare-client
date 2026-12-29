@@ -41,7 +41,7 @@ export default function OverviewPage() {
 
   return (
     <div>
-      <PageHeader title={`Assalamu alaikum, ${user.name.split(" ")[0]}`}
+      <PageHeader title={`Assalamu alaikum, ${(user.name ?? user.email).split(" ")[0]}`}
         description={`${titleCase(user.role)} dashboard · ${formatDate(new Date().toISOString())}`}
         action={["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
           ? <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book appointment</Button></Link> : undefined} />

@@ -76,7 +76,7 @@ export function SiteHeader() {
               <div className="relative" ref={menuRef}>
                 <button onClick={() => setOpen((v) => !v)} aria-haspopup="menu" aria-expanded={open}
                   className="flex items-center gap-2.5 rounded-full border border-[#e3eaf4] bg-white py-1.5 pl-1.5 pr-3 transition-shadow hover:shadow-[0_8px_20px_-10px_rgba(23,37,84,.35)]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white">{user.name.charAt(0)}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-sm font-extrabold text-white">{(user.name ?? user.email).charAt(0)}</span>
                   <span className="hidden max-w-[130px] truncate text-sm font-bold text-[#0b1b33] sm:block">{user.name}</span>
                   <ChevronDown className={cn("h-4 w-4 text-slate-400 transition-transform duration-200", open && "rotate-180")} />
                 </button>
