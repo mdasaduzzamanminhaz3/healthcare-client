@@ -10,7 +10,7 @@ dashboard/
   receptionist/  Overview, Book, Appointments, Queue, Lab, Billing, Patients, Notifications
   lab-tech/      Overview, Lab, Patients, Notifications
   pathologist/   Overview, Lab, Patients, Notifications
-  admin/         shob page + AdminPage (analytics, shudhu admin)
+  admin/         oversight page gula (booking/operation nai) + AdminPage
   shared/        ashol implementation gula + DashboardShell
 ```
 

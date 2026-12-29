@@ -94,7 +94,7 @@ src/
                         Billing, Patients, Notifications
       lab-tech/         Overview, Lab, Patients, Notifications
       pathologist/      Overview, Lab, Patients, Notifications
-      admin/            all pages + AdminPage (analytics)
+      admin/            oversight pages (no booking/operations) + AdminPage
       shared/           actual page implementations + DashboardShell
                         (sidebar + mobile bottom nav + role guard);
                         role folders re-export from here, so shared

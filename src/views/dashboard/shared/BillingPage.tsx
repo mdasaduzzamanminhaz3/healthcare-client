@@ -25,14 +25,15 @@ export default function BillingPage() {
   const [tx, setTx] = useState({ type: "PAYMENT", amount: "", paymentMethod: "CASH", notes: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const isStaff = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
+  const canManage = user?.role === "RECEPTIONIST";
+  const canViewSummary = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
 
   const load = useCallback(() => {
     setError("");
     api<Invoice[]>("/api/billing/invoices").then(setInvoices)
       .catch((err) => { setInvoices([]); setError(err instanceof Error ? err.message : "Could not load invoices."); });
-    if (isStaff) api<any>("/api/billing/summary").then(setSummary).catch(() => {});
-  }, [isStaff]);
+    if (canViewSummary) api<any>("/api/billing/summary").then(setSummary).catch(() => {});
+  }, [canViewSummary]);
   useEffect(load, [load]);
   useEffect(() => { api<Branch[]>("/api/branches").then((b) => { setBranches(b); setForm((f) => ({ ...f, branchId: b[0]?.id ?? "" })); }).catch(() => {}); }, []);
   useEffect(() => {
@@ -77,8 +78,8 @@ export default function BillingPage() {
   return (
     <div>
       <PageHeader title="Billing" description="Append-only ledger — payments, discounts and refunds are never edited or deleted."
-        action={isStaff ? <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New invoice</Button> : undefined} />
-      {isStaff && totals && (
+        action={canManage ? <Button onClick={() => setShowCreate(!showCreate)}><Plus className="h-4 w-4" /> New invoice</Button> : undefined} />
+      {canViewSummary && totals && (
         <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Total billed" value={formatMoney(totals.billedAmount ?? totals.billed ?? totals.totalBilled)} icon={<Receipt className="h-5 w-5" />} />
           <StatCard label="Collected" value={formatMoney(totals.collectedAmount ?? totals.collected ?? totals.totalCollected)} />
@@ -86,7 +87,7 @@ export default function BillingPage() {
           <StatCard label="Due" value={formatMoney(totals.dueAmount ?? totals.due ?? totals.totalDue)} />
         </div>
       )}
-      {showCreate && isStaff && (
+      {showCreate && canManage && (
         <Card className="mb-5"><CardHeader><CardTitle>New invoice</CardTitle></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
           <div className="relative"><Label>Patient</Label>
             <Input value={form.patientQuery} onChange={(e) => setForm({ ...form, patientQuery: e.target.value, patientId: "" })} placeholder="Search name / phone / Health ID" />
@@ -122,7 +123,7 @@ export default function BillingPage() {
                 </li>))}
               {(detail.transactions ?? []).length === 0 && <li className="py-3 text-sm text-slate-400">No transactions yet.</li>}
             </ul>
-            {isStaff && (
+            {canManage && (
               <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-4">
                 <Select value={tx.type} onChange={(e) => setTx({ ...tx, type: e.target.value })}>
                   <option value="PAYMENT">Payment</option><option value="DISCOUNT">Discount</option><option value="REFUND">Refund</option>

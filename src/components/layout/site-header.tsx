@@ -37,7 +37,11 @@ export function SiteHeader() {
     ? [
         { href: "/", label: "Home", icon: Home },
         { href: "/dashboard/appointments", label: "Visits", icon: Stethoscope },
-        { href: "/dashboard/book", label: "Book", icon: CalendarPlus, center: true },
+        user.role === "ADMIN"
+          ? { href: "/dashboard/admin", label: "Analytics", icon: CalendarPlus, center: true }
+          : ["DOCTOR", "LAB_TECH", "PATHOLOGIST"].includes(user.role)
+            ? { href: "/dashboard/lab", label: "Lab", icon: CalendarPlus, center: true }
+            : { href: "/dashboard/book", label: "Book", icon: CalendarPlus, center: true },
         { href: "/dashboard/lab", label: "Reports", icon: FlaskConical },
       ]
     : [

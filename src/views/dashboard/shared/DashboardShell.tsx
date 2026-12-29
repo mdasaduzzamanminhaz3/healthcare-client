@@ -17,7 +17,7 @@ import { MobileTabBar, type TabItem } from "@/components/layout/mobile-tab-bar";
 export interface NavItem { href: string; label: string; icon: LucideIcon; roles: Role[] }
 export const NAV: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, roles: ["PATIENT", "DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN"] },
-  { href: "/dashboard/book", label: "Book appointment", icon: CalendarPlus, roles: ["PATIENT", "RECEPTIONIST", "ADMIN"] },
+  { href: "/dashboard/book", label: "Book appointment", icon: CalendarPlus, roles: ["PATIENT", "RECEPTIONIST"] },
   { href: "/dashboard/appointments", label: "Appointments", icon: CalendarCheck, roles: ["PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN"] },
   { href: "/dashboard/queue", label: "Live queue", icon: Users, roles: ["PATIENT", "DOCTOR", "RECEPTIONIST", "ADMIN"] },
   { href: "/dashboard/lab", label: "Lab reports", icon: FlaskConical, roles: ["PATIENT", "DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN"] },

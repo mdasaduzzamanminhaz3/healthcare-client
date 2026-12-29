@@ -47,10 +47,10 @@ export default function LabPage() {
   }, [form.patientQuery, form.patientId]);
 
   // Role lists mirror the backend lab routes exactly.
-  const canCreate = user && ["RECEPTIONIST", "DOCTOR", "LAB_TECH", "ADMIN"].includes(user.role);
-  const canAdvance = user && ["LAB_TECH", "PATHOLOGIST", "RECEPTIONIST", "ADMIN"].includes(user.role);
+  const canCreate = user && ["RECEPTIONIST", "DOCTOR", "LAB_TECH"].includes(user.role);
+  const canAdvance = user && ["LAB_TECH", "PATHOLOGIST", "RECEPTIONIST"].includes(user.role);
   const canApprove = user && ["PATHOLOGIST", "DOCTOR"].includes(user.role);
-  const canReport = user && ["LAB_TECH", "PATHOLOGIST", "ADMIN"].includes(user.role);
+  const canReport = user && ["LAB_TECH", "PATHOLOGIST"].includes(user.role);
 
   async function createOrder() {
     if (!form.patientId || !form.testName.trim()) return toast.error("Patient and test name are required");

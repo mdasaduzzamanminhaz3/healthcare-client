@@ -30,7 +30,7 @@ function isBookable(date: string, slot: Slot) {
 }
 
 function BookForm() {
-  const { user } = useRequireRole("PATIENT", "RECEPTIONIST", "ADMIN");
+  const { user } = useRequireRole("PATIENT", "RECEPTIONIST");
   const router = useRouter();
   const params = useSearchParams();
   const [doctors, setDoctors] = useState<Doctor[] | null>(null);
@@ -45,7 +45,7 @@ function BookForm() {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [patientId, setPatientId] = useState("");
   const [busy, setBusy] = useState(false);
-  const isStaffBooking = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
+  const isStaffBooking = user && user.role === "RECEPTIONIST";
 
   useEffect(() => {
     api<Doctor[]>("/api/doctors").then((d) => {

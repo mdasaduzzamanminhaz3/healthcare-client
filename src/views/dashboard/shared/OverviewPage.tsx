@@ -55,7 +55,7 @@ export default function OverviewPage() {
     <div>
       <PageHeader title={`Assalamu alaikum, ${(user.name || user.email || "there").split(" ")[0]}`}
         description={`${titleCase(user.role)} dashboard · ${formatDate(localDateString())}`}
-        action={["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role)
+        action={["PATIENT", "RECEPTIONIST"].includes(user.role)
           ? <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book appointment</Button></Link> : undefined} />
       <div className="stagger grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4">
         <StatCard label="Upcoming appointments" value={appointments === null ? "…" : upcoming.length} icon={<CalendarCheck className="h-5 w-5" />} />

@@ -14,7 +14,7 @@ import { Input, Label } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/badge";
 
 export default function PatientsPage() {
-  useRequireRole("DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN");
+  const { user } = useRequireRole("DOCTOR", "RECEPTIONIST", "LAB_TECH", "PATHOLOGIST", "ADMIN");
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
   const [patients, setPatients] = useState<Patient[] | null>(null);
@@ -93,7 +93,7 @@ export default function PatientsPage() {
               </div>
               <div className="flex gap-2">
                 <Button size="sm" variant="soft" onClick={() => viewHistory(p)}>History</Button>
-                <Button size="sm" variant="outline" onClick={() => { setEditing(p); setPhone(p.phone ?? ""); }}>Edit phone</Button>
+                {user?.role === "RECEPTIONIST" && <Button size="sm" variant="outline" onClick={() => { setEditing(p); setPhone(p.phone ?? ""); }}>Edit phone</Button>}
               </div>
             </CardContent></Card>))}</div>}
     </div>

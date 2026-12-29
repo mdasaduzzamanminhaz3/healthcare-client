@@ -40,8 +40,8 @@ export default function AppointmentsPage() {
     catch (err) { toast.error(err instanceof Error ? err.message : "Check-in failed"); }
     finally { setBusyId(""); }
   }
-  const canCheckIn = user && ["RECEPTIONIST", "ADMIN"].includes(user.role);
-  const canCancel = user && ["PATIENT", "RECEPTIONIST", "DOCTOR", "ADMIN"].includes(user.role);
+  const canCheckIn = user && user.role === "RECEPTIONIST";
+  const canCancel = user && ["PATIENT", "RECEPTIONIST", "DOCTOR"].includes(user.role);
   return (
     <div>
       <PageHeader title="Appointments" description="Serial numbers, slots and status in one place."
@@ -50,7 +50,7 @@ export default function AppointmentsPage() {
             <option value="">All statuses</option>
             {["CONFIRMED", "CHECKED_IN", "IN_PROGRESS", "COMPLETED", "CANCELLED"].map((s) => <option key={s} value={s}>{titleCase(s)}</option>)}
           </Select>
-          {user && ["PATIENT", "RECEPTIONIST", "ADMIN"].includes(user.role) &&
+          {user && ["PATIENT", "RECEPTIONIST"].includes(user.role) &&
             <Link href="/dashboard/book"><Button><CalendarPlus className="h-4 w-4" /> Book</Button></Link>}
         </div>} />
       {rows === null ? <ListSkeleton /> : error ? <EmptyState message={error} onRetry={() => { setRows(null); load(); }} />

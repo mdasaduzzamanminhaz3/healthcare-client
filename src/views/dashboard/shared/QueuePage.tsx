@@ -64,7 +64,7 @@ export default function QueuePage() {
     catch (err) { toast.error(err instanceof Error ? err.message : "Status update failed"); }
   }
 
-  const canManage = user && ["DOCTOR", "RECEPTIONIST", "ADMIN"].includes(user.role);
+  const canManage = user && ["DOCTOR", "RECEPTIONIST"].includes(user.role);
   const entries = queue?.entries ?? [];
   return (
     <div>
