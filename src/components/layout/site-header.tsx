@@ -6,7 +6,7 @@ import {
   Bell, Building2, CalendarPlus, ChevronDown, FlaskConical, Home, LayoutDashboard,
   LogIn, LogOut, Receipt, Stethoscope, UserPlus,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/context/AuthContext";
 import { cn, initialOf, titleCase } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/logo";

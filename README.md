@@ -68,17 +68,37 @@ rules server-side.
 
 ## Project structure
 
+Same convention as the EcoTrack project: page implementations live in
+clearly named files grouped by area, shared pieces in `components/`,
+state in `context/`, network code in `services/`. Next.js needs `src/app`
+for routing, so route files there are one-line wrappers that re-export
+the real page from `src/views/` (`src/pages` would trigger the old
+Pages Router, hence `views`).
+
 ```
 src/
-  app/            routes: landing, login, register, dashboard/*
-  components/
-    brand/        Niramoy logo
-    ui/           shadcn-style primitives (button, card, input, badge...)
-    layout/       site header, dashboard shell (sidebar + mobile bottom nav)
-    shared/       page header, stat card, empty state
-    charts/       Recharts status charts
-    appointments/ appointment card
-  lib/            api client (token + refresh), auth context, types, utils
+  app/                  routes only — thin wrappers + layouts
+    page.tsx            -> views/landing/LandingPage
+    login/ register/    -> views/auth/*
+    dashboard/          -> views/dashboard/*Page (one file per page)
+  views/                page implementations, grouped by area
+    landing/            LandingPage + HeroVisual
+    auth/               LoginPage, RegisterPage, AuthShell
+    dashboard/          OverviewPage, BookPage, AppointmentsPage,
+                        QueuePage, LabPage, BillingPage, PatientsPage,
+                        NotificationsPage, AdminPage, DashboardShell
+                        (sidebar + mobile bottom nav + role guard)
+  components/           reusable pieces, grouped by purpose
+    ui/                 primitives: button, card, input, badge,
+                        skeleton, reveal
+    brand/              Niramoy logo
+    layout/             site header, mobile tab bar
+    dashboard/          stat card, page header, empty state,
+                        appointment card
+    charts/             Recharts status charts
+  context/              AuthContext (session state + useAuth)
+  services/             api-client (fetch wrapper, token + refresh)
+  lib/                  types + utils (formatting helpers)
 ```
 
 Mobile uses an app-like bottom tab bar; desktop uses a sidebar.

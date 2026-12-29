@@ -6,13 +6,13 @@ import {
   BarChart3, Bell, CalendarCheck, CalendarPlus, FlaskConical, Home, LayoutDashboard,
   LogOut, Receipt, ShieldCheck, Users, type LucideIcon,
 } from "lucide-react";
-import { useAuth } from "@/lib/auth";
-import { api } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
+import { api } from "@/services/api-client";
 import type { Role } from "@/lib/types";
 import { cn, initialOf, titleCase } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MobileTabBar, type TabItem } from "./mobile-tab-bar";
+import { MobileTabBar, type TabItem } from "@/components/layout/mobile-tab-bar";
 
 export interface NavItem { href: string; label: string; icon: LucideIcon; roles: Role[] }
 export const NAV: NavItem[] = [

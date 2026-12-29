@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { clearSession, getStoredUser, login as apiLogin, register as apiRegister } from "./api";
-import type { Role, User } from "./types";
+import { clearSession, getStoredUser, login as apiLogin, register as apiRegister } from "@/services/api-client";
+import type { Role, User } from "@/lib/types";
 
 interface AuthState {
   user: User | null;
